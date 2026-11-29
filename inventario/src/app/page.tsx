@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Package2, ArrowRight, Lock, Mail, User, ShieldCheck, AlertCircle, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { Package2, Lock, Mail, User, ShieldCheck, AlertCircle, Loader2, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -13,6 +14,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -79,7 +81,12 @@ export default function Login() {
           password: password,
         });
 
-        if (error) throw error;
+        if (error) {
+          if (error.message.toLowerCase().includes("invalid login credentials")) {
+            throw new Error("Correo o contraseña incorrectos.");
+          }
+          throw error;
+        }
 
         // Validar si la cuenta está activa
         if (data.user) {
@@ -105,134 +112,134 @@ export default function Login() {
     }
   };
 
+  const inputClass =
+    "w-full bg-[#F8F3EB]/95 border border-[#D9C2A3] text-[#292522] rounded-lg py-2.5 pl-10 pr-3 text-sm placeholder:text-[#292522]/45 focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F] transition-all";
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4 relative overflow-hidden font-sans">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen relative flex items-center justify-center p-4 overflow-hidden font-sans">
+      {/* Imagen de fondo panorámica 16:9 a pantalla completa */}
+      <Image
+        src="/login-bg-wide.jpg"
+        alt="Arco maya de Escárcega"
+        fill
+        preload
+        sizes="100vw"
+        className="object-cover object-center -z-20"
+      />
+      {/* Capa ligera para dar contraste a la tarjeta */}
+      <div className="absolute inset-0 bg-[#292522]/25 -z-10" />
 
-      <div className="w-full max-w-md relative z-10">
-        <div className="bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl transition-all duration-300 hover:border-white/20">
-          
-          {/* Logo and Header */}
-          <div className="flex flex-col items-center mb-8">
-            <div className="w-16 h-16 bg-gradient-to-tr from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/20 transform transition-transform duration-300 hover:scale-105">
-              <Package2 className="text-white w-8 h-8" />
-            </div>
-            <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">DECD Inventario</h1>
-            <p className="text-zinc-400 text-sm">
-              {isFirstAdmin
-                ? "Configura la cuenta del Super Administrador"
-                : "Gestiona tu stock de manera segura"}
-            </p>
+      {/* Tarjeta de inicio de sesión */}
+      <div className="w-full max-w-sm bg-[#F8F3EB]/85 backdrop-blur-md border border-[#D9C2A3] rounded-xl shadow-2xl px-7 py-8">
+        {/* Logo y encabezado */}
+        <div className="flex flex-col items-center mb-6">
+          <div className="w-14 h-14 bg-[#59321F] border border-[#A96F3F]/40 rounded-xl flex items-center justify-center mb-3 shadow-md">
+            <Package2 className="text-[#F8F3EB] w-8 h-8" />
           </div>
-
-          {/* Banner de Primer Administrador */}
-          {isFirstAdmin && !checkingInitialState && (
-            <div className="mb-6 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs flex items-start gap-3">
-              <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-white text-sm mb-0.5">Creando Super Administrador</p>
-                <p className="text-zinc-300">
-                  Esta será la cuenta principal con control total para crear usuarios y asignar permisos.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Mensajes de error o éxito */}
-          {errorMessage && (
-            <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {successMessage && (
-            <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 shrink-0" />
-              <span>{successMessage}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleAuth} className="space-y-4">
-            {isFirstAdmin && (
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-zinc-300 pl-1">Nombre Completo</label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <User className="h-5 w-5 text-zinc-500 group-focus-within:text-blue-400 transition-colors" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Administrador Principal"
-                    className="w-full bg-black/40 border border-white/10 text-white rounded-xl py-3 pl-11 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-zinc-600 text-sm"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-300 pl-1">Correo Electrónico</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-zinc-500 group-focus-within:text-blue-400 transition-colors" />
-                </div>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@empresa.com"
-                  className="w-full bg-black/40 border border-white/10 text-white rounded-xl py-3 pl-11 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-zinc-600 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-300 pl-1">Contraseña</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-zinc-500 group-focus-within:text-blue-400 transition-colors" />
-                </div>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-black/40 border border-white/10 text-white rounded-xl py-3 pl-11 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-zinc-600 text-sm"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-4 flex items-center justify-center gap-2 bg-white text-black font-semibold rounded-xl py-3.5 transition-all duration-300 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-[1.02] disabled:opacity-50"
-            >
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  <span>{isFirstAdmin ? "Crear Super Administrador" : "Iniciar Sesión"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-
+          <h1 className="text-2xl font-extrabold text-[#292522] tracking-tight">DECD Inventario</h1>
+          <p className="text-[#59321F]/80 text-xs mt-1 text-center font-medium">
+            {isFirstAdmin
+              ? "Configura la cuenta del Super Administrador"
+              : "Sistema de control de inventario"}
+          </p>
         </div>
 
-        {/* Footer info */}
-        <p className="text-center text-zinc-600 text-xs mt-8 font-medium tracking-wide">
-          SISTEMA SEGURO • PROTEGIDO CON SUPABASE
-        </p>
+        {/* Banner de Primer Administrador */}
+        {isFirstAdmin && !checkingInitialState && (
+          <div className="mb-4 p-3 rounded-lg bg-[#D9C2A3]/40 border border-[#A96F3F]/40 text-[#59321F] text-xs flex items-start gap-2">
+            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#A96F3F]" />
+            <p>
+              <strong>Creando Super Administrador.</strong> Será la cuenta principal con control total para crear
+              usuarios y asignar permisos.
+            </p>
+          </div>
+        )}
+
+        {/* Mensajes de error o éxito */}
+        {errorMessage && (
+          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="mb-4 p-3 rounded-lg bg-[#D9C2A3]/40 border border-[#A96F3F]/40 text-[#59321F] text-xs flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 shrink-0 text-[#A96F3F]" />
+            <span>{successMessage}</span>
+          </div>
+        )}
+
+        {/* Formulario */}
+        <form onSubmit={handleAuth} className="space-y-3">
+          {isFirstAdmin && (
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A96F3F] pointer-events-none" />
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Nombre completo"
+                className={inputClass}
+              />
+            </div>
+          )}
+
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A96F3F] pointer-events-none" />
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Correo electrónico"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A96F3F] pointer-events-none" />
+            <input
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={6}
+              autoComplete={isFirstAdmin ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Contraseña"
+              className={`${inputClass} pr-10`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#A96F3F] hover:text-[#59321F] transition-colors"
+              title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+            >
+              {showPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || checkingInitialState}
+            className="w-full mt-2 flex items-center justify-center gap-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] text-sm font-bold uppercase tracking-wide rounded-lg py-3 shadow-md transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            {loading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <span>{isFirstAdmin ? "Crear Super Administrador" : "Iniciar Sesión"}</span>
+            )}
+          </button>
+        </form>
+
+        {!isFirstAdmin && (
+          <p className="text-center text-[11px] text-[#292522]/75 mt-5">
+            ¿Olvidaste tu contraseña? Contacta al administrador del sistema.
+          </p>
+        )}
       </div>
     </div>
   );

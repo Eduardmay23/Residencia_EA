@@ -128,3 +128,9 @@
     @apply font-sans;
   }
 }
+
+/* Ocultar el botón nativo de mostrar contraseña en Microsoft Edge para evitar ícono duplicado */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

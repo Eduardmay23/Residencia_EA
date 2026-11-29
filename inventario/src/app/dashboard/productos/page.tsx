@@ -394,16 +394,22 @@ export default function Productos() {
     const headers = ["Producto", "SKU", "Categoría", "Stock", "Prestados"];
 
     const rows = filteredData.map((item) => [
-      `"${item.name}"`,
+      item.name,
       item.sku,
       item.cat,
       item.stock,
       item.loaned,
     ]);
 
-    const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+    // Encerrar cada valor entre comillas y escapar comillas internas
+    const escapeCell = (value: string | number) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map(escapeCell).join(","))
+      .join("\r\n");
+
+    // "\uFEFF" (BOM) indica a Excel que el archivo es UTF-8 y así muestra bien acentos y la Ñ
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -427,39 +433,39 @@ export default function Productos() {
     <main className="flex-1 p-8 overflow-y-auto">
       <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2 text-sm text-zinc-500 mb-2">
-            <Link href="/dashboard" className="hover:text-white transition-colors">
+          <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
+            <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
               Dashboard
             </Link>
             <span>/</span>
-            <span className="text-zinc-300">Productos</span>
+            <span className="text-[#292522] font-medium">Productos</span>
           </div>
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold tracking-tight">Inventario General</h1>
+            <h1 className="text-4xl font-bold tracking-tight text-[#292522]">Inventario General</h1>
             {isDbConnected ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
                 <Database className="w-3 h-3" /> Supabase Conectado
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#D9C2A3]/50 text-[#59321F] border border-[#A96F3F]/40">
                 <AlertCircle className="w-3 h-3" /> Credenciales pendientes en .env.local
               </span>
             )}
           </div>
-          <p className="text-zinc-400 mt-1">Gestiona todos los productos, préstamos y existencias en tiempo real.</p>
+          <p className="text-[#59321F]/80 mt-1">Gestiona todos los productos, préstamos y existencias en tiempo real.</p>
         </div>
 
         <div className="flex gap-3">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm font-medium transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-[#292522] rounded-lg text-sm font-medium transition-all cursor-pointer"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 text-[#59321F]" />
             Exportar
           </button>
           <button
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2 bg-white text-black hover:bg-zinc-200 rounded-lg text-sm font-semibold transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:scale-105"
+            className="flex items-center gap-2 px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-all shadow-md cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Nuevo Producto
@@ -468,16 +474,16 @@ export default function Productos() {
       </header>
 
       {/* Toolbar (Search & Filters) */}
-      <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-4 mb-4 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
+      <div className="bg-white/90 border border-[#D9C2A3] rounded-2xl p-4 mb-4 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 shadow-sm">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A96F3F]" />
           <input
             type="text"
             placeholder="Buscar por nombre o SKU..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-black/40 border border-white/10 text-white rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 placeholder:text-zinc-500"
+            className="w-full bg-[#F8F3EB] border border-[#D9C2A3] text-[#292522] rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F] placeholder:text-[#292522]/45"
           />
         </div>
 
@@ -485,22 +491,22 @@ export default function Productos() {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Categoría Filter */}
           <div className="relative flex items-center min-w-[170px]">
-            <Filter className="absolute left-3 w-4 h-4 text-zinc-400 pointer-events-none" />
+            <Filter className="absolute left-3 w-4 h-4 text-[#A96F3F] pointer-events-none" />
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 text-zinc-200 text-sm rounded-lg pl-9 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/50 appearance-none cursor-pointer hover:border-white/20 transition-colors"
+              className="w-full bg-[#F8F3EB] border border-[#D9C2A3] text-[#292522] text-sm rounded-lg pl-9 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 appearance-none cursor-pointer hover:border-[#A96F3F] transition-colors"
             >
-              <option value="all" className="bg-zinc-900 text-white">
+              <option value="all" className="bg-[#F8F3EB] text-[#292522]">
                 Todas las categorías
               </option>
               {categories.map((c) => (
-                <option key={c} value={c} className="bg-zinc-900 text-white">
+                <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
                   {c}
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-2.5 w-4 h-4 text-zinc-500 pointer-events-none" />
+            <ChevronDown className="absolute right-2.5 w-4 h-4 text-[#59321F]/60 pointer-events-none" />
           </div>
 
           {/* Estado Filter */}
@@ -508,40 +514,40 @@ export default function Productos() {
             <div
               className={`w-2.5 h-2.5 rounded-full absolute left-3 pointer-events-none ${
                 statusFilter === "ok"
-                  ? "bg-emerald-400"
+                  ? "bg-emerald-600"
                   : statusFilter === "warning"
-                  ? "bg-amber-400"
+                  ? "bg-amber-600"
                   : statusFilter === "danger"
-                  ? "bg-red-400"
-                  : "bg-zinc-400"
+                  ? "bg-red-600"
+                  : "bg-[#A96F3F]"
               }`}
             />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 text-zinc-200 text-sm rounded-lg pl-8 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/50 appearance-none cursor-pointer hover:border-white/20 transition-colors"
+              className="w-full bg-[#F8F3EB] border border-[#D9C2A3] text-[#292522] text-sm rounded-lg pl-8 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 appearance-none cursor-pointer hover:border-[#A96F3F] transition-colors"
             >
-              <option value="all" className="bg-zinc-900 text-white">
+              <option value="all" className="bg-[#F8F3EB] text-[#292522]">
                 Todos los estados
               </option>
-              <option value="ok" className="bg-zinc-900 text-emerald-400">
+              <option value="ok" className="bg-[#F8F3EB] text-emerald-800">
                 Disponible (Stock ≥ 5)
               </option>
-              <option value="warning" className="bg-zinc-900 text-amber-400">
+              <option value="warning" className="bg-[#F8F3EB] text-amber-800">
                 Stock Bajo (&lt; 5)
               </option>
-              <option value="danger" className="bg-zinc-900 text-red-400">
+              <option value="danger" className="bg-[#F8F3EB] text-red-800">
                 Agotado (0)
               </option>
             </select>
-            <ChevronDown className="absolute right-2.5 w-4 h-4 text-zinc-500 pointer-events-none" />
+            <ChevronDown className="absolute right-2.5 w-4 h-4 text-[#59321F]/60 pointer-events-none" />
           </div>
 
           {/* Limpiar filtros */}
           {hasActiveFilters && (
             <button
               onClick={handleClearFilters}
-              className="flex items-center gap-1.5 px-3 py-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-lg text-xs font-medium text-red-400 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-xs font-medium text-red-700 transition-colors cursor-pointer"
               title="Restablecer filtros"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -553,14 +559,14 @@ export default function Productos() {
 
       {/* Filter status counter */}
       {hasActiveFilters && (
-        <div className="flex items-center justify-between text-xs text-zinc-400 px-1 mb-3">
+        <div className="flex items-center justify-between text-xs text-[#59321F]/80 px-1 mb-3">
           <span>
-            Mostrando <strong className="text-white">{filteredData.length}</strong> de{" "}
-            <strong className="text-white">{products.length}</strong> productos
+            Mostrando <strong className="text-[#292522]">{filteredData.length}</strong> de{" "}
+            <strong className="text-[#292522]">{products.length}</strong> productos
           </span>
           <button
             onClick={handleClearFilters}
-            className="text-blue-400 hover:underline flex items-center gap-1"
+            className="text-[#59321F] hover:text-[#A96F3F] hover:underline flex items-center gap-1 font-medium"
           >
             <RotateCcw className="w-3 h-3" /> Restablecer filtros
           </button>
@@ -568,9 +574,9 @@ export default function Productos() {
       )}
 
       {/* DataTable */}
-      <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl overflow-hidden">
+      <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
         <table className="w-full text-sm text-left">
-          <thead className="bg-white/5 border-b border-white/10 text-zinc-400 font-medium">
+          <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
             <tr>
               <th className="px-6 py-4">Producto</th>
               <th className="px-6 py-4">SKU</th>
@@ -580,25 +586,25 @@ export default function Productos() {
               <th className="px-6 py-4 text-right">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-[#D9C2A3]/50">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-zinc-400">
+                <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]">
                   <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
+                    <Loader2 className="w-5 h-5 animate-spin text-[#A96F3F]" />
                     <span>Cargando productos de la base de datos...</span>
                   </div>
                 </td>
               </tr>
             ) : filteredData.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
+                <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]/70">
                   {hasActiveFilters ? (
                     <div className="flex flex-col items-center gap-2">
                       <p>No se encontraron productos que coincidan con los filtros aplicados.</p>
                       <button
                         onClick={handleClearFilters}
-                        className="text-xs text-blue-400 hover:underline flex items-center gap-1 font-medium"
+                        className="text-xs text-[#59321F] hover:text-[#A96F3F] hover:underline flex items-center gap-1 font-medium"
                       >
                         <RotateCcw className="w-3.5 h-3.5" /> Limpiar filtros de búsqueda
                       </button>
@@ -613,10 +619,10 @@ export default function Productos() {
                 <tr
                   key={item.id || i}
                   onClick={() => setPreviewProduct(item)}
-                  className="hover:bg-white/5 transition-colors group cursor-pointer"
+                  className="hover:bg-[#F8F3EB] transition-colors group cursor-pointer"
                 >
                   <td className="px-6 py-4 font-medium flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#F8F3EB] border border-[#D9C2A3] flex items-center justify-center overflow-hidden shrink-0">
                       {item.image_url ? (
                         <img
                           src={item.image_url}
@@ -624,19 +630,19 @@ export default function Productos() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Package2 className="w-5 h-5 text-zinc-500" />
+                        <Package2 className="w-5 h-5 text-[#A96F3F]" />
                       )}
                     </div>
                     <div>
-                      <span className="font-semibold text-white group-hover:text-blue-400 transition-colors">
+                      <span className="font-semibold text-[#292522] group-hover:text-[#59321F] transition-colors">
                         {item.name}
                       </span>
-                      <p className="text-xs text-zinc-500 sm:hidden">SKU: {item.sku}</p>
+                      <p className="text-xs text-[#59321F]/60 sm:hidden">SKU: {item.sku}</p>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-zinc-400 font-mono text-xs">{item.sku}</td>
+                  <td className="px-6 py-4 text-[#59321F]/80 font-mono text-xs">{item.sku}</td>
                   <td className="px-6 py-4">
-                    <span className="px-2.5 py-1 rounded-full bg-white/10 text-xs text-zinc-300">
+                    <span className="px-2.5 py-1 rounded-full bg-[#D9C2A3]/40 text-xs text-[#59321F] font-medium">
                       {item.cat}
                     </span>
                   </td>
@@ -644,16 +650,16 @@ export default function Productos() {
                     <span
                       className={`font-bold ${
                         item.stock === 0
-                          ? "text-red-400"
+                          ? "text-red-600"
                           : item.stock < 5
-                          ? "text-amber-400"
-                          : "text-emerald-400"
+                          ? "text-amber-600"
+                          : "text-emerald-700"
                       }`}
                     >
                       {item.stock}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-center text-zinc-400">{item.loaned}</td>
+                  <td className="px-6 py-4 text-center text-[#59321F]/80">{item.loaned}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="inline-flex items-center gap-2">
                       <button
@@ -662,7 +668,7 @@ export default function Productos() {
                           e.stopPropagation();
                           setPreviewProduct(item);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-blue-400 hover:text-blue-300 bg-blue-500/5 hover:bg-blue-500/10 border border-blue-500/20 rounded-lg transition-all"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-[#59321F] hover:text-[#F8F3EB] bg-[#D9C2A3]/30 hover:bg-[#59321F] border border-[#D9C2A3] rounded-lg transition-all cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Vista previa</span>
@@ -673,7 +679,7 @@ export default function Productos() {
                           e.stopPropagation();
                           openEditModal(item);
                         }}
-                        className="p-1.5 text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all"
+                        className="p-1.5 text-[#59321F] hover:text-[#F8F3EB] bg-[#F8F3EB] hover:bg-[#A96F3F] border border-[#D9C2A3] rounded-lg transition-all cursor-pointer"
                         title="Editar producto o ajustar stock"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -685,7 +691,7 @@ export default function Productos() {
                             e.stopPropagation();
                             setProductToDelete(item);
                           }}
-                          className="p-1.5 text-red-400 hover:text-red-300 bg-red-500/5 hover:bg-red-500/15 border border-red-500/20 rounded-lg transition-all"
+                          className="p-1.5 text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 rounded-lg transition-all cursor-pointer"
                           title="Eliminar producto"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -703,27 +709,27 @@ export default function Productos() {
       {/* Product Preview Modal */}
       {previewProduct && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#292522]/60 backdrop-blur-sm animate-in fade-in duration-200"
           onClick={() => setPreviewProduct(null)}
         >
           <div
-            className="bg-[#0e0e11] border border-white/15 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden text-white"
+            className="bg-[#F8F3EB] border border-[#D9C2A3] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden text-[#292522]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-6 border-b border-white/10 flex justify-between items-center bg-white/[0.02]">
+            <div className="p-6 border-b border-[#D9C2A3] flex justify-between items-center bg-white/60">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                <div className="w-10 h-10 rounded-xl bg-[#59321F] flex items-center justify-center text-[#F8F3EB]">
                   <Eye className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold">Vista Previa del Producto</h2>
-                  <p className="text-xs text-zinc-400">Ficha técnica y estado de existencias</p>
+                  <h2 className="text-lg font-bold text-[#292522]">Vista Previa del Producto</h2>
+                  <p className="text-xs text-[#59321F]/70">Ficha técnica y estado de existencias</p>
                 </div>
               </div>
               <button
                 onClick={() => setPreviewProduct(null)}
-                className="p-2 text-zinc-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
+                className="p-2 text-[#59321F]/60 hover:text-[#292522] rounded-xl hover:bg-[#D9C2A3]/40 transition-colors"
                 title="Cerrar vista previa"
               >
                 <X className="w-5 h-5" />
@@ -735,7 +741,7 @@ export default function Productos() {
               {/* Top Section: Photo and Details */}
               <div className="flex flex-col sm:flex-row gap-6 items-start">
                 {/* Large Photo */}
-                <div className="w-full sm:w-52 sm:h-52 aspect-square rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                <div className="w-full sm:w-52 sm:h-52 aspect-square rounded-2xl bg-white border border-[#D9C2A3] flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
                   {previewProduct.image_url ? (
                     <img
                       src={previewProduct.image_url}
@@ -743,9 +749,9 @@ export default function Productos() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="flex flex-col items-center justify-center text-zinc-600 gap-2 p-4 text-center">
+                    <div className="flex flex-col items-center justify-center text-[#A96F3F]/60 gap-2 p-4 text-center">
                       <Package2 className="w-14 h-14" />
-                      <span className="text-xs text-zinc-500">Sin fotografía registrada</span>
+                      <span className="text-xs text-[#59321F]/60">Sin fotografía registrada</span>
                     </div>
                   )}
                 </div>
@@ -753,42 +759,42 @@ export default function Productos() {
                 {/* Main Information */}
                 <div className="flex-1 space-y-3 w-full">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-zinc-300 border border-white/10 flex items-center gap-1.5">
-                      <Tag className="w-3 h-3 text-zinc-400" />
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#D9C2A3]/50 text-[#59321F] border border-[#D9C2A3] flex items-center gap-1.5">
+                      <Tag className="w-3 h-3 text-[#A96F3F]" />
                       {previewProduct.cat}
                     </span>
 
                     {/* Status Badge */}
                     {previewProduct.status === "ok" && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3 h-3" />
                         Disponible
                       </span>
                     )}
                     {previewProduct.status === "warning" && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1.5">
                         <AlertTriangle className="w-3 h-3" />
                         Stock Bajo (&lt; {previewProduct.lowStockThreshold || 5})
                       </span>
                     )}
                     {previewProduct.status === "danger" && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20 flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-300 flex items-center gap-1.5">
                         <XCircle className="w-3 h-3" />
                         Agotado
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-2xl font-bold tracking-tight text-white">{previewProduct.name}</h3>
+                  <h3 className="text-2xl font-bold tracking-tight text-[#292522]">{previewProduct.name}</h3>
 
-                  <div className="flex items-center gap-2 text-xs text-zinc-300 bg-white/5 px-3 py-2 rounded-xl border border-white/5 w-fit">
-                    <Hash className="w-3.5 h-3.5 text-zinc-500" />
+                  <div className="flex items-center gap-2 text-xs text-[#59321F] bg-white px-3 py-2 rounded-xl border border-[#D9C2A3] w-fit">
+                    <Hash className="w-3.5 h-3.5 text-[#A96F3F]" />
                     <span className="font-mono">SKU: {previewProduct.sku}</span>
                   </div>
 
                   {previewProduct.created_at && (
-                    <div className="flex items-center gap-2 text-xs text-zinc-500">
-                      <Calendar className="w-3.5 h-3.5 text-zinc-600" />
+                    <div className="flex items-center gap-2 text-xs text-[#59321F]/70">
+                      <Calendar className="w-3.5 h-3.5 text-[#A96F3F]" />
                       <span>
                         Registrado el{" "}
                         {new Date(previewProduct.created_at).toLocaleDateString("es-MX", {
@@ -804,63 +810,63 @@ export default function Productos() {
 
               {/* Stock Metrics Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                  <span className="text-xs text-zinc-400 block mb-1">Disponibles en Almacén</span>
+                <div className="p-4 rounded-2xl bg-white border border-[#D9C2A3]">
+                  <span className="text-xs text-[#59321F]/70 block mb-1">Disponibles en Almacén</span>
                   <div className="flex items-baseline gap-2">
                     <span
                       className={`text-2xl font-extrabold ${
                         previewProduct.stock === 0
-                          ? "text-red-400"
+                          ? "text-red-600"
                           : previewProduct.stock < 5
-                          ? "text-amber-400"
-                          : "text-emerald-400"
+                          ? "text-amber-600"
+                          : "text-emerald-700"
                       }`}
                     >
                       {previewProduct.stock}
                     </span>
-                    <span className="text-xs text-zinc-500">unidades</span>
+                    <span className="text-xs text-[#59321F]/60">unidades</span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 mt-1">Listos para entrega inmediata</p>
+                  <p className="text-[11px] text-[#59321F]/60 mt-1">Listos para entrega inmediata</p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                  <span className="text-xs text-zinc-400 block mb-1">En Préstamo Activo</span>
+                <div className="p-4 rounded-2xl bg-white border border-[#D9C2A3]">
+                  <span className="text-xs text-[#59321F]/70 block mb-1">En Préstamo Activo</span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-extrabold text-blue-400">
+                    <span className="text-2xl font-extrabold text-[#A96F3F]">
                       {previewProduct.loaned}
                     </span>
-                    <span className="text-xs text-zinc-500">unidades</span>
+                    <span className="text-xs text-[#59321F]/60">unidades</span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 mt-1">En manos de colaboradores</p>
+                  <p className="text-[11px] text-[#59321F]/60 mt-1">En manos de colaboradores</p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                  <span className="text-xs text-zinc-400 block mb-1">Inventario Total</span>
+                <div className="p-4 rounded-2xl bg-white border border-[#D9C2A3]">
+                  <span className="text-xs text-[#59321F]/70 block mb-1">Inventario Total</span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-extrabold text-white">
+                    <span className="text-2xl font-extrabold text-[#292522]">
                       {previewProduct.stock + previewProduct.loaned}
                     </span>
-                    <span className="text-xs text-zinc-500">unidades</span>
+                    <span className="text-xs text-[#59321F]/60">unidades</span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 mt-1">Suma en almacén + préstamos</p>
+                  <p className="text-[11px] text-[#59321F]/60 mt-1">Suma en almacén + préstamos</p>
                 </div>
               </div>
 
               {/* Additional Technical Details */}
-              <div className="rounded-2xl bg-white/[0.02] border border-white/5 p-4 space-y-2 text-xs">
-                <div className="flex justify-between py-1.5 border-b border-white/5">
-                  <span className="text-zinc-500">ID de Sistema</span>
-                  <span className="font-mono text-zinc-400">{previewProduct.id || "N/A (Local)"}</span>
+              <div className="rounded-2xl bg-white/80 border border-[#D9C2A3] p-4 space-y-2 text-xs">
+                <div className="flex justify-between py-1.5 border-b border-[#D9C2A3]/50">
+                  <span className="text-[#59321F]/70">ID de Sistema</span>
+                  <span className="font-mono text-[#292522]">{previewProduct.id || "N/A (Local)"}</span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-white/5">
-                  <span className="text-zinc-500">Umbral Mínimo Recomendado</span>
-                  <span className="text-zinc-300 font-medium">
+                <div className="flex justify-between py-1.5 border-b border-[#D9C2A3]/50">
+                  <span className="text-[#59321F]/70">Umbral Mínimo Recomendado</span>
+                  <span className="text-[#292522] font-medium">
                     {previewProduct.lowStockThreshold || 5} unidades
                   </span>
                 </div>
                 <div className="flex justify-between py-1.5">
-                  <span className="text-zinc-500">Estado de Suministro</span>
-                  <span className="text-zinc-300 font-medium">
+                  <span className="text-[#59321F]/70">Estado de Suministro</span>
+                  <span className="text-[#292522] font-medium">
                     {previewProduct.stock === 0
                       ? "Sin inventario disponible para entrega"
                       : previewProduct.stock < 5
@@ -872,12 +878,12 @@ export default function Productos() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-white/10 bg-white/[0.02] flex justify-between items-center gap-3">
+            <div className="p-4 border-t border-[#D9C2A3] bg-white/50 flex justify-between items-center gap-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => openEditModal(previewProduct)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-blue-400 hover:text-blue-300 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 rounded-xl transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#59321F] hover:text-[#F8F3EB] bg-[#D9C2A3]/40 hover:bg-[#A96F3F] border border-[#D9C2A3] rounded-xl transition-colors cursor-pointer"
                 >
                   <Pencil className="w-4 h-4" />
                   Editar / Stock
@@ -886,7 +892,7 @@ export default function Productos() {
                   <button
                     type="button"
                     onClick={() => setProductToDelete(previewProduct)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-xl transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-red-700 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 rounded-xl transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                     Eliminar
@@ -896,7 +902,7 @@ export default function Productos() {
               <button
                 type="button"
                 onClick={() => setPreviewProduct(null)}
-                className="px-5 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-sm font-semibold transition-colors"
+                className="px-5 py-2.5 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-xl text-sm font-semibold transition-colors cursor-pointer"
               >
                 Cerrar
               </button>
@@ -923,14 +929,14 @@ export default function Productos() {
 
       {/* Product Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="p-6 border-b border-white/10 flex justify-between items-start">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#292522]/60 backdrop-blur-sm">
+          <div className="bg-[#F8F3EB] border border-[#D9C2A3] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-[#292522]">
+            <div className="p-6 border-b border-[#D9C2A3] flex justify-between items-start bg-white/60">
               <div>
-                <h2 className="text-xl font-bold">
+                <h2 className="text-xl font-bold text-[#292522]">
                   {editingProduct ? "Editar Producto / Ajustar Stock" : "Registrar Nuevo Producto"}
                 </h2>
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-[#59321F]/70">
                   {isDbConnected
                     ? "Se guardará directamente en tu base de datos de Supabase."
                     : "Modo local: configura tus credenciales para persistir en Supabase."}
@@ -941,7 +947,7 @@ export default function Productos() {
                   setIsModalOpen(false);
                   setEditingProduct(null);
                 }}
-                className="text-zinc-500 hover:text-white"
+                className="text-[#59321F]/60 hover:text-[#292522]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -950,7 +956,7 @@ export default function Productos() {
             <form onSubmit={handleSaveProduct}>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                  <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                     Nombre del Producto *
                   </label>
                   <input
@@ -958,13 +964,13 @@ export default function Productos() {
                     required
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                    className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F]"
                     placeholder="Ej. Cámara Canon EOS R5"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                    <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       SKU (Código único) *
                     </label>
                     <input
@@ -972,12 +978,12 @@ export default function Productos() {
                       required
                       value={formSku}
                       onChange={(e) => setFormSku(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F]"
                       placeholder="CAM-CAN-001"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                    <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       {editingProduct ? "Stock en Almacén" : "Stock Inicial"}
                     </label>
                     <input
@@ -985,13 +991,13 @@ export default function Productos() {
                       min={0}
                       value={formStock}
                       onChange={(e) => setFormStock(Number(e.target.value))}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F]"
                       placeholder="0"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                  <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                     Categoría *
                   </label>
                   <div className="flex gap-2">
@@ -999,13 +1005,13 @@ export default function Productos() {
                       required
                       value={formCategory}
                       onChange={(e) => setFormCategory(e.target.value)}
-                      className="flex-1 bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-white appearance-none"
+                      className="flex-1 bg-white border border-[#D9C2A3] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 text-[#292522] appearance-none"
                     >
-                      <option value="" disabled className="text-zinc-500">
+                      <option value="" disabled className="text-[#59321F]/50">
                         Selecciona una categoría...
                       </option>
                       {categories.map((c) => (
-                        <option key={c} value={c} className="bg-zinc-900">
+                        <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
                           {c}
                         </option>
                       ))}
@@ -1013,18 +1019,18 @@ export default function Productos() {
                     <button
                       type="button"
                       onClick={() => setIsCategoryModalOpen(true)}
-                      className="px-3 py-2 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 rounded-lg transition-colors flex items-center gap-1 text-sm font-medium"
+                      className="px-3 py-2 bg-[#D9C2A3]/40 text-[#59321F] hover:bg-[#A96F3F] hover:text-[#F8F3EB] border border-[#D9C2A3] rounded-lg transition-colors flex items-center gap-1 text-sm font-medium cursor-pointer"
                     >
                       <Plus className="w-4 h-4" /> Nueva
                     </button>
                   </div>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                  <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                     Fotografía del Producto
                   </label>
                   <div className="flex items-center gap-4">
-                    <div className="relative shrink-0 w-24 h-24 rounded-xl border-2 border-dashed border-white/20 bg-white/5 flex items-center justify-center overflow-hidden">
+                    <div className="relative shrink-0 w-24 h-24 rounded-xl border-2 border-dashed border-[#D9C2A3] bg-white flex items-center justify-center overflow-hidden">
                       {productImage ? (
                         <img
                           src={productImage}
@@ -1032,7 +1038,7 @@ export default function Productos() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <ImageIcon className="w-8 h-8 text-zinc-600" />
+                        <ImageIcon className="w-8 h-8 text-[#A96F3F]/60" />
                       )}
                     </div>
                     <div className="flex-1">
@@ -1040,12 +1046,12 @@ export default function Productos() {
                         <button
                           type="button"
                           onClick={startCamera}
-                          className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 rounded-lg text-sm font-medium transition-all text-blue-400"
+                          className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-[#59321F] hover:bg-[#A96F3F] rounded-lg text-sm font-medium transition-all text-[#F8F3EB]"
                         >
                           <Camera className="w-4 h-4" />
                           <span>Cámara</span>
                         </button>
-                        <label className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm font-medium transition-all text-zinc-300">
+                        <label className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] rounded-lg text-sm font-medium transition-all text-[#59321F]">
                           <ImageIcon className="w-4 h-4" />
                           <span>Subir</span>
                           <input
@@ -1056,7 +1062,7 @@ export default function Productos() {
                           />
                         </label>
                       </div>
-                      <p className="text-xs text-zinc-500 text-center">
+                      <p className="text-xs text-[#59321F]/60 text-center">
                         JPG, PNG. Recomendado formato cuadrado.
                       </p>
                     </div>
@@ -1064,7 +1070,7 @@ export default function Productos() {
                 </div>
               </div>
 
-              <div className="p-6 border-t border-white/10 bg-white/5 flex justify-end gap-3">
+              <div className="p-6 border-t border-[#D9C2A3] bg-white/50 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -1072,14 +1078,14 @@ export default function Productos() {
                     setEditingProduct(null);
                     setProductImage(null);
                   }}
-                  className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-[#59321F] hover:text-[#292522] transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingProduct}
-                  className="px-4 py-2 bg-white text-black rounded-lg text-sm font-semibold hover:bg-zinc-200 transition-colors flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {isSavingProduct && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>
@@ -1098,20 +1104,20 @@ export default function Productos() {
 
       {/* Category Modal */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
-            <div className="p-6 border-b border-white/10 flex justify-between items-center">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#292522]/60 backdrop-blur-sm">
+          <div className="bg-[#F8F3EB] border border-[#D9C2A3] rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden text-[#292522]">
+            <div className="p-6 border-b border-[#D9C2A3] flex justify-between items-center bg-white/60">
               <h2 className="text-lg font-bold">Crear Categoría</h2>
               <button
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="text-zinc-500 hover:text-white"
+                className="text-[#59321F]/60 hover:text-[#292522]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleSaveCategory}>
               <div className="p-6">
-                <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                   Nombre de la Categoría
                 </label>
                 <input
@@ -1119,22 +1125,22 @@ export default function Productos() {
                   required
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F]"
                   placeholder="Ej. Drones"
                 />
               </div>
-              <div className="p-6 border-t border-white/10 bg-white/5 flex justify-end gap-3">
+              <div className="p-6 border-t border-[#D9C2A3] bg-white/50 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsCategoryModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-[#59321F] hover:text-[#292522] transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingCategory}
-                  className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
+                  className="px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
                 >
                   {isSavingCategory && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Crear</span>

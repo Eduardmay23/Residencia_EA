@@ -295,42 +295,42 @@ export default function Reportes() {
       {/* Encabezado */}
       <header className="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2 text-sm text-zinc-500 mb-2">
-            <Link href="/dashboard" className="hover:text-white transition-colors">
+          <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
+            <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
               Dashboard
             </Link>
             <span>/</span>
-            <span className="text-zinc-300">Reportes Mensuales y Análisis</span>
+            <span className="text-[#292522] font-medium">Reportes Mensuales y Análisis</span>
           </div>
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold tracking-tight">Reportes por Mes y Categoría</h1>
+            <h1 className="text-4xl font-bold tracking-tight text-[#292522]">Reportes por Mes y Categoría</h1>
             {isDbConnected ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
                 <Database className="w-3 h-3" /> Supabase Conectado
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#D9C2A3]/50 text-[#59321F] border border-[#A96F3F]/40">
                 <AlertCircle className="w-3 h-3" /> Modo Demo
               </span>
             )}
           </div>
-          <p className="text-zinc-400 mt-1">
+          <p className="text-[#59321F]/80 mt-1">
             Consulta el histórico de existencias de cualquier mes y filtra por categoría específica o consolidado general.
           </p>
         </div>
 
         {/* Filtros de Selección y Botón Exportar */}
-        <div className="flex flex-wrap items-center gap-3 bg-white/5 border border-white/10 p-2 rounded-2xl backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-3 bg-white/90 border border-[#D9C2A3] p-2 rounded-2xl shadow-sm">
           {/* Selector de Mes */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-black/40 border border-white/10 rounded-xl">
-            <Calendar className="w-4 h-4 text-blue-400" />
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#F8F3EB] border border-[#D9C2A3] rounded-xl">
+            <Calendar className="w-4 h-4 text-[#A96F3F]" />
             <select
               value={selectedMonthKey}
               onChange={(e) => setSelectedMonthKey(e.target.value)}
-              className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
+              className="bg-transparent text-sm text-[#292522] focus:outline-none cursor-pointer font-medium"
             >
               {monthOptions.map((opt) => (
-                <option key={opt.key} value={opt.key} className="bg-zinc-900 text-white">
+                <option key={opt.key} value={opt.key} className="bg-[#F8F3EB] text-[#292522]">
                   {opt.label}
                 </option>
               ))}
@@ -338,18 +338,18 @@ export default function Reportes() {
           </div>
 
           {/* Selector de Categoría */}
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-black/40 border border-white/10 rounded-xl">
-            <Filter className="w-4 h-4 text-purple-400" />
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#F8F3EB] border border-[#D9C2A3] rounded-xl">
+            <Filter className="w-4 h-4 text-[#59321F]" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
+              className="bg-transparent text-sm text-[#292522] focus:outline-none cursor-pointer font-medium"
             >
-              <option value="all" className="bg-zinc-900 text-white">
+              <option value="all" className="bg-[#F8F3EB] text-[#292522]">
                 Todas las Categorías (General)
               </option>
               {reportData?.availableCategories.map((cat) => (
-                <option key={cat} value={cat} className="bg-zinc-900 text-white">
+                <option key={cat} value={cat} className="bg-[#F8F3EB] text-[#292522]">
                   {cat}
                 </option>
               ))}
@@ -360,7 +360,7 @@ export default function Reportes() {
           <button
             onClick={handleExportPDF}
             disabled={loading || !reportData}
-            className="flex items-center gap-2 px-4 py-2 bg-white text-black hover:bg-zinc-200 rounded-xl text-sm font-semibold transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:scale-105 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-xl text-sm font-semibold transition-all shadow-md disabled:opacity-50 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             Exportar Reporte
@@ -369,30 +369,30 @@ export default function Reportes() {
       </header>
 
       {/* Banner Informativo del Período y Categoría Seleccionada */}
-      <div className="bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-transparent border border-white/10 rounded-2xl p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#D9C2A3]/45 via-[#F8F3EB] to-white border border-[#D9C2A3] rounded-2xl p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400 mb-1">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A96F3F] mb-1">
             <CheckCircle2 className="w-4 h-4" />
             Análisis Retrospectivo y Comparativo
           </div>
-          <h2 className="text-2xl font-bold text-white">
+          <h2 className="text-2xl font-bold text-[#292522]">
             {selectedCategory === "all" ? (
               <span>Reporte General: Todas las Categorías</span>
             ) : (
               <span>
-                Reporte Especializado: <span className="text-purple-400">{selectedCategory}</span>
+                Reporte Especializado: <span className="text-[#59321F]">{selectedCategory}</span>
               </span>
             )}
           </h2>
-          <p className="text-zinc-400 text-sm mt-0.5">
-            Período seleccionado: <strong className="text-white">{currentMonthOption.label}</strong>
+          <p className="text-[#59321F]/80 text-sm mt-0.5">
+            Período seleccionado: <strong className="text-[#292522]">{currentMonthOption.label}</strong>
           </p>
         </div>
 
         {selectedCategory !== "all" && (
           <button
             onClick={() => setSelectedCategory("all")}
-            className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-medium text-zinc-300 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-xs font-medium text-[#59321F] transition-colors cursor-pointer"
           >
             Restablecer a Todas las Categorías
           </button>
@@ -404,15 +404,15 @@ export default function Reportes() {
         /* VISTA GENERAL: Consolidado de Todas las Categorías */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Gráfico de Distribución de Stock / Salidas por Categoría */}
-          <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-6 lg:col-span-2 flex flex-col">
+          <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 lg:col-span-2 flex flex-col shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
                   <BarChart3 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">Distribución por Categorías</h2>
-                  <p className="text-sm text-zinc-400">
+                  <h2 className="text-xl font-bold text-[#292522]">Distribución por Categorías</h2>
+                  <p className="text-sm text-[#59321F]/70">
                     {distributionMode === "stock"
                       ? `Proporción de existencias en almacén · ${currentMonthOption.label}`
                       : `Proporción de salidas (préstamos + consumo) · ${currentMonthOption.label}`}
@@ -420,14 +420,14 @@ export default function Reportes() {
                 </div>
               </div>
 
-              <div className="inline-flex p-1 rounded-xl bg-black/40 border border-white/10 self-start sm:self-auto">
+              <div className="inline-flex p-1 rounded-xl bg-[#F8F3EB] border border-[#D9C2A3] self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => setDistributionMode("stock")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     distributionMode === "stock"
-                      ? "bg-blue-500 text-white"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-[#59321F] text-[#F8F3EB]"
+                      : "text-[#59321F]/70 hover:text-[#292522]"
                   }`}
                 >
                   % de Stock
@@ -435,10 +435,10 @@ export default function Reportes() {
                 <button
                   type="button"
                   onClick={() => setDistributionMode("exits")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     distributionMode === "exits"
-                      ? "bg-rose-500 text-white"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-[#A96F3F] text-[#F8F3EB]"
+                      : "text-[#59321F]/70 hover:text-[#292522]"
                   }`}
                 >
                   % de Salidas
@@ -447,12 +447,12 @@ export default function Reportes() {
             </div>
 
             {loading ? (
-              <div className="flex-1 flex items-center justify-center p-12 text-zinc-400">
-                <Loader2 className="w-6 h-6 animate-spin text-blue-400 mr-2" />
+              <div className="flex-1 flex items-center justify-center p-12 text-[#59321F]">
+                <Loader2 className="w-6 h-6 animate-spin text-[#A96F3F] mr-2" />
                 <span>Calculando existencias...</span>
               </div>
             ) : reportData?.categoriesSummary.length === 0 ? (
-              <p className="text-zinc-500 text-center py-12">No hay categorías registradas aún.</p>
+              <p className="text-[#59321F]/70 text-center py-12">No hay categorías registradas aún.</p>
             ) : (
               <div className="space-y-4 my-auto">
                 {reportData?.categoriesSummary.map((cat, i) => {
@@ -461,26 +461,26 @@ export default function Reportes() {
                     <div
                       key={i}
                       onClick={() => setSelectedCategory(cat.name)}
-                      className="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-transparent hover:border-white/10 cursor-pointer transition-all group"
+                      className="p-3 rounded-xl bg-[#F8F3EB]/80 hover:bg-[#D9C2A3]/30 border border-[#D9C2A3]/60 hover:border-[#A96F3F] cursor-pointer transition-all group"
                     >
                       <div className="flex justify-between items-center mb-1.5 text-sm">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white group-hover:text-blue-400 transition-colors">
+                          <span className="font-semibold text-[#292522] group-hover:text-[#59321F] transition-colors">
                             {cat.name}
                           </span>
-                          <span className="text-xs text-zinc-500">
+                          <span className="text-xs text-[#59321F]/60">
                             ({cat.productsCount} {cat.productsCount === 1 ? "artículo" : "artículos"})
                           </span>
                         </div>
                         <div className="flex items-center gap-4 text-xs">
-                          <span className="text-zinc-400">
-                            Stock: <strong className="text-white text-sm">{cat.stockInMonth}</strong>
+                          <span className="text-[#59321F]/80">
+                            Stock: <strong className="text-[#292522] text-sm">{cat.stockInMonth}</strong>
                           </span>
-                          <span className="text-rose-400">
+                          <span className="text-rose-700">
                             Salidas: <strong>{cat.exitsInMonth}</strong>
                           </span>
                           <span
-                            className="font-mono text-zinc-200 w-24 text-right"
+                            className="font-mono text-[#292522] font-semibold w-24 text-right"
                             title={
                               distributionMode === "stock"
                                 ? "Porcentaje del stock total en almacén"
@@ -488,16 +488,16 @@ export default function Reportes() {
                             }
                           >
                             {pct}%{" "}
-                            <span className="text-[10px] text-zinc-500">
+                            <span className="text-[10px] text-[#59321F]/60 font-normal">
                               {distributionMode === "stock" ? "stock" : "salidas"}
                             </span>
                           </span>
                         </div>
                       </div>
-                      <div className="w-full bg-black/40 rounded-full h-2.5 overflow-hidden">
+                      <div className="w-full bg-[#D9C2A3]/40 rounded-full h-2.5 overflow-hidden">
                         <div
                           className={`h-full ${
-                            distributionMode === "exits" ? "bg-rose-500" : cat.color
+                            distributionMode === "exits" ? "bg-[#A96F3F]" : "bg-[#59321F]"
                           } rounded-full transition-all duration-700`}
                           style={{ width: `${pct === 0 ? 0 : Math.max(2, pct)}%` }}
                         ></div>
@@ -506,18 +506,18 @@ export default function Reportes() {
                   );
                 })}
 
-                <div className="pt-3 mt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+                <div className="pt-3 mt-2 border-t border-[#D9C2A3] flex flex-wrap items-center justify-between gap-3 text-xs text-[#59321F]/80">
                   <span>
                     Total en almacén:{" "}
-                    <strong className="text-white">{reportData?.metrics.totalStockInMonth ?? 0}</strong> u.
+                    <strong className="text-[#292522]">{reportData?.metrics.totalStockInMonth ?? 0}</strong> u.
                   </span>
                   <span>
                     Salidas del mes:{" "}
-                    <strong className="text-rose-400">{reportData?.metrics.totalExitsInMonth ?? 0}</strong> u.
+                    <strong className="text-rose-700">{reportData?.metrics.totalExitsInMonth ?? 0}</strong> u.
                   </span>
                   <span>
                     Ingresos del mes:{" "}
-                    <strong className="text-emerald-400">{reportData?.metrics.totalEntriesInMonth ?? 0}</strong> u.
+                    <strong className="text-emerald-700">{reportData?.metrics.totalEntriesInMonth ?? 0}</strong> u.
                   </span>
                 </div>
               </div>
@@ -525,19 +525,19 @@ export default function Reportes() {
           </div>
 
           {/* Tarjeta de Resumen Rápido y Acceso por Categoría */}
-          <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-6 flex flex-col justify-between">
+          <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 flex flex-col justify-between shadow-sm">
             <div>
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#A96F3F]">
                   <PieChart className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">Explorador Rápido</h2>
-                  <p className="text-sm text-zinc-400">Filtra una categoría con un clic</p>
+                  <h2 className="text-xl font-bold text-[#292522]">Explorador Rápido</h2>
+                  <p className="text-sm text-[#59321F]/70">Filtra una categoría con un clic</p>
                 </div>
               </div>
 
-              <p className="text-xs text-zinc-400 mb-4">
+              <p className="text-xs text-[#59321F]/80 mb-4">
                 Haz clic en cualquiera de las siguientes categorías para aislar y ver el informe específico de sus productos en {currentMonthOption.label}:
               </p>
 
@@ -546,7 +546,7 @@ export default function Reportes() {
                   <button
                     key={c}
                     onClick={() => setSelectedCategory(c)}
-                    className="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-200 hover:text-white transition-all flex items-center gap-1.5"
+                    className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#F8F3EB] hover:bg-[#59321F] border border-[#D9C2A3] text-[#59321F] hover:text-[#F8F3EB] transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>{c}</span>
                   </button>
@@ -554,24 +554,24 @@ export default function Reportes() {
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300 mt-6">
+            <div className="p-4 rounded-xl bg-[#D9C2A3]/30 border border-[#A96F3F]/30 text-xs text-[#59321F] mt-6">
               💡 <strong>Tip de precisión:</strong> Al pulsar una categoría verás el balance detallado producto por producto de ese mes.
             </div>
           </div>
         </div>
       ) : (
         /* VISTA DETALLADA: Categoría Específica */
-        <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-6 mb-8">
+        <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 mb-8 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+              <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
                 <Layers className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-bold text-[#292522]">
                   Productos de la Categoría: {selectedCategory}
                 </h2>
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-[#59321F]/70">
                   Existencias y rotación registradas en {currentMonthOption.label}
                 </p>
               </div>
@@ -579,7 +579,7 @@ export default function Reportes() {
 
             <button
               onClick={() => setSelectedCategory("all")}
-              className="text-xs text-blue-400 hover:text-blue-300 underline font-medium"
+              className="text-xs text-[#59321F] hover:text-[#A96F3F] underline font-semibold cursor-pointer"
             >
               ← Volver al reporte general
             </button>
@@ -587,7 +587,7 @@ export default function Reportes() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-white/5 border-b border-white/10 text-zinc-400 font-medium text-xs uppercase">
+              <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold text-xs uppercase">
                 <tr>
                   <th className="px-6 py-4">Producto</th>
                   <th className="px-6 py-4">Código (SKU)</th>
@@ -597,24 +597,24 @@ export default function Reportes() {
                   <th className="px-6 py-4 text-center">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[#D9C2A3]/50">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-zinc-400">
+                    <td colSpan={6} className="px-6 py-8 text-center text-[#59321F]">
                       Cargando productos de {selectedCategory}...
                     </td>
                   </tr>
                 ) : reportData?.products.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-zinc-500">
+                    <td colSpan={6} className="px-6 py-8 text-center text-[#59321F]/70">
                       No hay productos registrados en esta categoría en {currentMonthOption.label}.
                     </td>
                   </tr>
                 ) : (
                   reportData?.products.map((prod) => (
-                    <tr key={prod.id} className="hover:bg-white/5 transition-colors">
+                    <tr key={prod.id} className="hover:bg-[#F8F3EB] transition-colors">
                       <td className="px-6 py-4 font-medium flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-[#F8F3EB] border border-[#D9C2A3] flex items-center justify-center overflow-hidden shrink-0">
                           {prod.image_url ? (
                             <img
                               src={prod.image_url}
@@ -622,39 +622,39 @@ export default function Reportes() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <Package2 className="w-5 h-5 text-zinc-500" />
+                            <Package2 className="w-5 h-5 text-[#A96F3F]" />
                           )}
                         </div>
-                        <span className="text-white font-semibold">{prod.name}</span>
+                        <span className="text-[#292522] font-semibold">{prod.name}</span>
                       </td>
-                      <td className="px-6 py-4 font-mono text-zinc-400 text-xs">{prod.sku}</td>
+                      <td className="px-6 py-4 font-mono text-[#59321F]/75 text-xs">{prod.sku}</td>
                       <td className="px-6 py-4 text-center">
                         <span
                           className={`font-bold text-base ${
                             prod.stock === 0
-                              ? "text-red-400"
+                              ? "text-red-600"
                               : prod.stock < 5
-                              ? "text-amber-400"
-                              : "text-emerald-400"
+                              ? "text-amber-600"
+                              : "text-emerald-700"
                           }`}
                         >
                           {prod.stock}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-center font-semibold text-purple-400">
+                      <td className="px-6 py-4 text-center font-semibold text-[#59321F]">
                         {prod.loansInMonth}
                       </td>
-                      <td className="px-6 py-4 text-center font-semibold text-amber-400">
+                      <td className="px-6 py-4 text-center font-semibold text-[#A96F3F]">
                         {prod.consumptionInMonth}
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span
                           className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
                             prod.stock === 0
-                              ? "bg-red-500/10 text-red-400 border-red-500/20"
+                              ? "bg-red-50 text-red-700 border-red-200"
                               : prod.stock < 5
-                              ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                              : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                              ? "bg-amber-50 text-amber-800 border-amber-200"
+                              : "bg-emerald-50 text-emerald-800 border-emerald-200"
                           }`}
                         >
                           {prod.stock === 0 ? "Sin existencias" : prod.stock < 5 ? "Stock bajo" : "Disponible"}
@@ -670,15 +670,15 @@ export default function Reportes() {
       )}
 
       {/* Bitácora de Movimientos del Período */}
-      <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl overflow-hidden">
-        <div className="p-6 border-b border-white/10 flex items-center justify-between">
+      <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
+        <div className="p-6 border-b border-[#D9C2A3] flex items-center justify-between bg-[#F8F3EB]/60">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
               <Activity className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Movimientos Registrados en {currentMonthOption.label}</h2>
-              <p className="text-sm text-zinc-400">
+              <h2 className="text-xl font-bold text-[#292522]">Movimientos Registrados en {currentMonthOption.label}</h2>
+              <p className="text-sm text-[#59321F]/70">
                 Historial de préstamos, consumos e ingresos para {selectedCategory === "all" ? "todas las categorías" : `la categoría ${selectedCategory}`}
               </p>
             </div>
@@ -686,7 +686,7 @@ export default function Reportes() {
         </div>
 
         <table className="w-full text-sm text-left">
-          <thead className="bg-white/5 border-b border-white/10 text-zinc-400 font-medium">
+          <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
             <tr>
               <th className="px-6 py-4">Fecha</th>
               <th className="px-6 py-4">Producto</th>
@@ -698,37 +698,37 @@ export default function Reportes() {
               {canDelete && <th className="px-6 py-4 text-right">Acciones</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-[#D9C2A3]/50">
             {loading ? (
               <tr>
-                <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-zinc-500">
+                <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-[#59321F]">
                   <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#A96F3F]" />
                     <span>Cargando movimientos...</span>
                   </div>
                 </td>
               </tr>
             ) : reportData?.movements.length === 0 ? (
               <tr>
-                <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-zinc-500">
+                <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-[#59321F]/70">
                   No se registraron movimientos en este período para la selección actual.
                 </td>
               </tr>
             ) : (
               reportData?.movements.map((mov) => (
-                <tr key={mov.id} className="hover:bg-white/5 transition-colors group">
-                  <td className="px-6 py-4 text-zinc-400 flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
+                <tr key={mov.id} className="hover:bg-[#F8F3EB] transition-colors group">
+                  <td className="px-6 py-4 text-[#59321F]/80 flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-[#A96F3F]" />
                     {mov.date}
                   </td>
-                  <td className="px-6 py-4 font-medium text-white">
+                  <td className="px-6 py-4 font-medium text-[#292522]">
                     <div>
-                      <div>{mov.productName}</div>
-                      <div className="text-xs text-zinc-500 font-mono">{mov.sku}</div>
+                      <div className="font-semibold">{mov.productName}</div>
+                      <div className="text-xs text-[#59321F]/60 font-mono">{mov.sku}</div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-zinc-300">
-                    <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-xs">
+                  <td className="px-6 py-4">
+                    <span className="px-2 py-0.5 rounded bg-[#D9C2A3]/40 border border-[#D9C2A3] text-xs text-[#59321F]">
                       {mov.category}
                     </span>
                   </td>
@@ -736,25 +736,25 @@ export default function Reportes() {
                     <span
                       className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
                         mov.type === "loan"
-                          ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
+                          ? "bg-[#D9C2A3]/40 text-[#59321F] border-[#A96F3F]/40"
                           : mov.type === "consumption"
-                          ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                          : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                          ? "bg-rose-50 text-rose-700 border-rose-200"
+                          : "bg-emerald-50 text-emerald-800 border-emerald-200"
                       }`}
                     >
                       {mov.type === "loan" ? "Préstamo" : mov.type === "consumption" ? "Consumo" : "Ingreso"}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-center font-bold text-white">
+                  <td className="px-6 py-4 text-center font-bold text-[#292522]">
                     {mov.type === "consumption" || mov.type === "loan" ? `-${mov.quantity}` : `+${mov.quantity}`}
                   </td>
-                  <td className="px-6 py-4 text-zinc-300">{mov.user}</td>
-                  <td className="px-6 py-4 text-xs text-zinc-400">{mov.reason}</td>
+                  <td className="px-6 py-4 text-[#292522]">{mov.user}</td>
+                  <td className="px-6 py-4 text-xs text-[#59321F]/80">{mov.reason}</td>
                   {canDelete && (
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => setMovementToDelete(mov)}
-                        className="text-red-400 hover:text-red-300 p-1.5 border border-red-400/20 bg-red-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center"
+                        className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all inline-flex items-center cursor-pointer"
                         title="Eliminar movimiento"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -781,30 +781,30 @@ export default function Reportes() {
         const getActionBadge = (type: string) => {
           switch (type) {
             case "product_added":
-              return { label: "Alta / Registro", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" };
+              return { label: "Alta / Registro", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" };
             case "product_updated":
-              return { label: "Edición / Permisos", cls: "bg-blue-500/10 text-blue-400 border-blue-500/20" };
+              return { label: "Edición / Permisos", cls: "bg-[#D9C2A3]/40 text-[#59321F] border-[#A96F3F]/40" };
             case "loan_created":
-              return { label: "Préstamo", cls: "bg-purple-500/10 text-purple-400 border-purple-500/20" };
+              return { label: "Préstamo", cls: "bg-amber-50 text-amber-800 border-amber-200" };
             case "loan_returned":
-              return { label: "Devolución", cls: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20" };
+              return { label: "Devolución", cls: "bg-sky-50 text-sky-800 border-sky-200" };
             default:
-              return { label: "Ajuste / Eliminación", cls: "bg-amber-500/10 text-amber-400 border-amber-500/20" };
+              return { label: "Ajuste / Eliminación", cls: "bg-rose-50 text-rose-700 border-rose-200" };
           }
         };
 
         return (
-          <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl overflow-hidden mt-8">
-            <div className="p-6 border-b border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden mt-8 shadow-sm">
+            <div className="p-6 border-b border-[#D9C2A3] flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#F8F3EB]/60">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#A96F3F]">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">
+                  <h2 className="text-xl font-bold text-[#292522]">
                     Auditoría de Usuarios en {currentMonthOption.label}
                   </h2>
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-[#59321F]/70">
                     Quién ingresó productos, registró préstamos, editó stock, cambió permisos o eliminó registros.
                   </p>
                 </div>
@@ -814,13 +814,13 @@ export default function Reportes() {
                 <select
                   value={selectedAuditUser}
                   onChange={(e) => setSelectedAuditUser(e.target.value)}
-                  className="bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none cursor-pointer"
+                  className="bg-white border border-[#D9C2A3] rounded-xl px-3 py-1.5 text-xs text-[#292522] font-medium focus:outline-none cursor-pointer"
                 >
-                  <option value="all" className="bg-zinc-900">
+                  <option value="all" className="bg-[#F8F3EB]">
                     Todos los usuarios
                   </option>
                   {auditUsers.map((u) => (
-                    <option key={u} value={u} className="bg-zinc-900">
+                    <option key={u} value={u} className="bg-[#F8F3EB]">
                       {u}
                     </option>
                   ))}
@@ -829,24 +829,24 @@ export default function Reportes() {
                 <select
                   value={selectedAuditType}
                   onChange={(e) => setSelectedAuditType(e.target.value)}
-                  className="bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none cursor-pointer"
+                  className="bg-white border border-[#D9C2A3] rounded-xl px-3 py-1.5 text-xs text-[#292522] font-medium focus:outline-none cursor-pointer"
                 >
-                  <option value="all" className="bg-zinc-900">
+                  <option value="all" className="bg-[#F8F3EB]">
                     Todas las acciones
                   </option>
-                  <option value="product_added" className="bg-zinc-900">
+                  <option value="product_added" className="bg-[#F8F3EB]">
                     Altas / Registros
                   </option>
-                  <option value="product_updated" className="bg-zinc-900">
+                  <option value="product_updated" className="bg-[#F8F3EB]">
                     Ediciones / Permisos
                   </option>
-                  <option value="loan_created" className="bg-zinc-900">
+                  <option value="loan_created" className="bg-[#F8F3EB]">
                     Préstamos
                   </option>
-                  <option value="loan_returned" className="bg-zinc-900">
+                  <option value="loan_returned" className="bg-[#F8F3EB]">
                     Devoluciones
                   </option>
-                  <option value="stock_adjusted" className="bg-zinc-900">
+                  <option value="stock_adjusted" className="bg-[#F8F3EB]">
                     Ajustes / Eliminaciones
                   </option>
                 </select>
@@ -854,15 +854,15 @@ export default function Reportes() {
             </div>
 
             {loading ? (
-              <div className="p-8 text-center text-zinc-500">Cargando bitácora de auditoría...</div>
+              <div className="p-8 text-center text-[#59321F]/70">Cargando bitácora de auditoría...</div>
             ) : filteredLogs.length === 0 ? (
-              <div className="p-8 text-center text-zinc-500 text-sm">
+              <div className="p-8 text-center text-[#59321F]/70 text-sm">
                 No hay acciones de usuarios registradas para los filtros seleccionados.
               </div>
             ) : (
               <div className="overflow-x-auto max-h-96 overflow-y-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-white/5 border-b border-white/10 text-zinc-400 font-medium text-xs uppercase sticky top-0 backdrop-blur-md">
+                  <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold text-xs uppercase sticky top-0 backdrop-blur-md">
                     <tr>
                       <th className="px-6 py-3.5">Usuario</th>
                       <th className="px-6 py-3.5">Acción</th>
@@ -870,14 +870,14 @@ export default function Reportes() {
                       <th className="px-6 py-3.5 text-right">Fecha y Hora</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-[#D9C2A3]/50">
                     {filteredLogs.map((log) => {
                       const badge = getActionBadge(log.type);
                       return (
-                        <tr key={log.id} className="hover:bg-white/5 transition-colors">
+                        <tr key={log.id} className="hover:bg-[#F8F3EB] transition-colors">
                           <td className="px-6 py-3.5 whitespace-nowrap">
-                            <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-semibold text-white">
-                              <User className="w-3.5 h-3.5 text-blue-400" />
+                            <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#F8F3EB] border border-[#D9C2A3] text-xs font-semibold text-[#292522]">
+                              <User className="w-3.5 h-3.5 text-[#A96F3F]" />
                               {log.actorName}
                             </span>
                           </td>
@@ -888,8 +888,8 @@ export default function Reportes() {
                               {badge.label}
                             </span>
                           </td>
-                          <td className="px-6 py-3.5 text-zinc-200">{log.details}</td>
-                          <td className="px-6 py-3.5 text-right text-xs text-zinc-500 font-mono whitespace-nowrap">
+                          <td className="px-6 py-3.5 text-[#292522]">{log.details}</td>
+                          <td className="px-6 py-3.5 text-right text-xs text-[#59321F]/70 font-mono whitespace-nowrap">
                             {log.date}
                           </td>
                         </tr>

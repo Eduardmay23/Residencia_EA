@@ -23,9 +23,9 @@ export default function DashboardLayout({
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
-        <div className="flex items-center gap-3 text-zinc-400 text-sm">
-          <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
+      <div className="min-h-screen bg-[#F8F3EB] text-[#292522] flex items-center justify-center">
+        <div className="flex items-center gap-3 text-[#59321F] text-sm font-medium">
+          <Loader2 className="w-5 h-5 animate-spin text-[#A96F3F]" />
           <span>Verificando sesión...</span>
         </div>
       </div>
@@ -72,36 +72,36 @@ export default function DashboardLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex font-sans overflow-hidden relative">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] left-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-[#F8F3EB] text-[#292522] flex font-sans overflow-hidden relative">
+      {/* Subtle Warm Background Accents */}
+      <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-[#D9C2A3]/25 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#A96F3F]/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Sidebar */}
-      <aside className="w-64 bg-white/5 border-r border-white/10 backdrop-blur-xl flex flex-col relative z-20">
+      <aside className="w-64 bg-[#292522] border-r border-[#59321F]/40 text-[#F8F3EB] flex flex-col relative z-20 shrink-0">
         <div className="p-6 flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-tr from-blue-500 to-purple-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
-            <Package2 className="w-6 h-6 text-white" />
+          <div className="w-10 h-10 bg-[#59321F] border border-[#A96F3F]/40 rounded-xl flex items-center justify-center shadow-md">
+            <Package2 className="w-6 h-6 text-[#F8F3EB]" />
           </div>
           <div>
-            <span className="text-xl font-bold tracking-tight text-white block leading-tight">Inventario</span>
-            <span className="text-[10px] text-zinc-500 font-mono tracking-wider uppercase">DECD System</span>
+            <span className="text-xl font-bold tracking-tight text-[#F8F3EB] block leading-tight">Inventario</span>
+            <span className="text-[10px] text-[#D9C2A3]/70 font-mono tracking-wider uppercase">DECD System</span>
           </div>
         </div>
 
         {/* User Card */}
         <div className="px-4 mb-2">
-          <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300">
-              {isAdmin ? <ShieldCheck className="w-5 h-5 text-purple-400" /> : <User className="w-5 h-5 text-blue-400" />}
+          <div className="p-3 rounded-2xl bg-[#59321F]/40 border border-[#A96F3F]/30 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#292522] border border-[#A96F3F]/40 flex items-center justify-center text-[#F8F3EB]">
+              {isAdmin ? <ShieldCheck className="w-5 h-5 text-[#D9C2A3]" /> : <User className="w-5 h-5 text-[#A96F3F]" />}
             </div>
             <div className="overflow-hidden">
-              <p className="text-sm font-semibold text-white truncate">
+              <p className="text-sm font-semibold text-[#F8F3EB] truncate">
                 {profile?.full_name || user?.email?.split("@")[0] || (loading ? "Cargando..." : "Invitado")}
               </p>
-              <p className="text-[11px] text-zinc-400 flex items-center gap-1 font-medium">
+              <p className="text-[11px] text-[#D9C2A3] flex items-center gap-1 font-medium">
                 {isAdmin ? (
-                  <span className="text-purple-400">Super Admin</span>
+                  <span className="text-[#D9C2A3]">Super Admin</span>
                 ) : (
                   <span>Usuario Estándar</span>
                 )}
@@ -123,11 +123,11 @@ export default function DashboardLayout({
                   href={item.href}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                     isActive
-                      ? "bg-white text-black font-semibold shadow-lg shadow-white/5"
-                      : "text-zinc-400 hover:text-white hover:bg-white/5"
+                      ? "bg-[#A96F3F] text-[#F8F3EB] font-semibold shadow-md"
+                      : "text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50"
                   }`}
                 >
-                  <Icon className={`w-5 h-5 ${isActive ? "text-black" : "text-zinc-400"}`} />
+                  <Icon className={`w-5 h-5 ${isActive ? "text-[#F8F3EB]" : "text-[#D9C2A3]"}`} />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -135,10 +135,10 @@ export default function DashboardLayout({
         </nav>
 
         {/* Footer (Logout) */}
-        <div className="p-4 mt-auto border-t border-white/5">
+        <div className="p-4 mt-auto border-t border-[#59321F]/40">
           <button
             onClick={() => signOut()}
-            className="w-full flex items-center gap-3 px-4 py-3 text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all text-sm font-medium"
+            className="w-full flex items-center gap-3 px-4 py-3 text-[#D9C2A3] hover:text-red-300 hover:bg-red-500/15 rounded-xl transition-all text-sm font-medium cursor-pointer"
           >
             <LogOut className="w-5 h-5" />
             <span>Cerrar Sesión</span>

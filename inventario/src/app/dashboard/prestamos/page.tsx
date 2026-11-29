@@ -357,32 +357,32 @@ export default function Prestamos() {
     <main className="flex-1 p-8 overflow-y-auto">
       <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2 text-sm text-zinc-500 mb-2">
-            <Link href="/dashboard" className="hover:text-white transition-colors">
+          <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
+            <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
               Dashboard
             </Link>
             <span>/</span>
-            <span className="text-zinc-300">Movimientos y Salidas</span>
+            <span className="text-[#292522] font-medium">Movimientos y Salidas</span>
           </div>
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold tracking-tight">Préstamos y Consumo</h1>
+            <h1 className="text-4xl font-bold tracking-tight text-[#292522]">Préstamos y Consumo</h1>
             {isDbConnected ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
                 <Database className="w-3 h-3" /> Supabase Conectado
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#D9C2A3]/50 text-[#59321F] border border-[#A96F3F]/40">
                 <AlertCircle className="w-3 h-3" /> Modo Demo
               </span>
             )}
           </div>
-          <p className="text-zinc-400 mt-1">Control de salidas de equipos retornables y suministros internos.</p>
+          <p className="text-[#59321F]/80 mt-1">Control de salidas de equipos retornables y suministros internos.</p>
         </div>
 
         <div className="flex gap-3">
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-white text-black hover:bg-zinc-200 rounded-lg text-sm font-semibold transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:scale-105"
+            className="flex items-center gap-2 px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-all shadow-md cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Nueva Salida
@@ -391,61 +391,61 @@ export default function Prestamos() {
       </header>
 
       {/* Tabs */}
-      <div className="flex gap-4 border-b border-white/10 mb-6">
+      <div className="flex gap-4 border-b border-[#D9C2A3] mb-6">
         <button
           onClick={() => setActiveTab("prestamos")}
-          className={`flex items-center gap-2 pb-3 px-1 text-sm font-medium border-b-2 transition-colors ${
+          className={`flex items-center gap-2 pb-3 px-1 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
             activeTab === "prestamos"
-              ? "border-blue-500 text-white"
-              : "border-transparent text-zinc-400 hover:text-zinc-300"
+              ? "border-[#59321F] text-[#292522] font-semibold"
+              : "border-transparent text-[#59321F]/60 hover:text-[#292522]"
           }`}
         >
           <Clock className="w-4 h-4" />
           Préstamos Activos
-          <span className="ml-1.5 px-2 py-0.5 text-xs bg-white/10 rounded-full text-zinc-300">
+          <span className="ml-1.5 px-2 py-0.5 text-xs bg-[#D9C2A3]/50 rounded-full text-[#59321F] font-semibold">
             {filteredLoans.length}
           </span>
         </button>
         <button
           onClick={() => setActiveTab("consumo")}
-          className={`flex items-center gap-2 pb-3 px-1 text-sm font-medium border-b-2 transition-colors ${
+          className={`flex items-center gap-2 pb-3 px-1 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
             activeTab === "consumo"
-              ? "border-purple-500 text-white"
-              : "border-transparent text-zinc-400 hover:text-zinc-300"
+              ? "border-[#A96F3F] text-[#292522] font-semibold"
+              : "border-transparent text-[#59321F]/60 hover:text-[#292522]"
           }`}
         >
           <PackageMinus className="w-4 h-4" />
           Consumo Local / Suministros
-          <span className="ml-1.5 px-2 py-0.5 text-xs bg-white/10 rounded-full text-zinc-300">
+          <span className="ml-1.5 px-2 py-0.5 text-xs bg-[#D9C2A3]/50 rounded-full text-[#59321F] font-semibold">
             {filteredConsumption.length}
           </span>
         </button>
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-4 mb-6 flex justify-between items-center">
+      <div className="bg-white/90 border border-[#D9C2A3] rounded-2xl p-4 mb-6 flex justify-between items-center shadow-sm">
         <div className="relative w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A96F3F]" />
           <input
             type="text"
             placeholder="Buscar por artículo, usuario o folio..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-black/40 border border-white/10 text-white rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            className="w-full bg-[#F8F3EB] border border-[#D9C2A3] text-[#292522] rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F] placeholder:text-[#292522]/45"
           />
         </div>
       </div>
 
       {/* Table Content */}
-      <div className="bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl overflow-hidden">
+      <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
         {loading ? (
-          <div className="p-12 text-center flex items-center justify-center gap-2 text-zinc-400">
-            <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
+          <div className="p-12 text-center flex items-center justify-center gap-2 text-[#59321F]">
+            <Loader2 className="w-5 h-5 animate-spin text-[#A96F3F]" />
             <span>Cargando movimientos...</span>
           </div>
         ) : activeTab === "prestamos" ? (
           <table className="w-full text-sm text-left">
-            <thead className="bg-white/5 border-b border-white/10 text-zinc-400 font-medium">
+            <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
               <tr>
                 <th className="px-6 py-4">Folio</th>
                 <th className="px-6 py-4">Equipo / Artículo</th>
@@ -455,27 +455,27 @@ export default function Prestamos() {
                 <th className="px-6 py-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-[#D9C2A3]/50">
               {filteredLoans.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
+                  <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]/70">
                     No hay préstamos activos en este momento.
                   </td>
                 </tr>
               ) : (
                 filteredLoans.map((loan) => (
-                  <tr key={loan.id} className="hover:bg-white/5 transition-colors group">
-                    <td className="px-6 py-4 font-mono text-zinc-400">{loan.id}</td>
+                  <tr key={loan.id} className="hover:bg-[#F8F3EB] transition-colors group">
+                    <td className="px-6 py-4 font-mono text-xs text-[#59321F]/70">{loan.id}</td>
                     <td className="px-6 py-4 font-medium">
                       <div>
-                        <div>{loan.item}</div>
-                        <div className="text-xs text-zinc-500 font-mono">{loan.sku}</div>
+                        <div className="text-[#292522] font-semibold">{loan.item}</div>
+                        <div className="text-xs text-[#59321F]/60 font-mono">{loan.sku}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">{loan.user}</td>
-                    <td className="px-6 py-4 text-zinc-400">{loan.date}</td>
+                    <td className="px-6 py-4 text-[#292522]">{loan.user}</td>
+                    <td className="px-6 py-4 text-[#59321F]/80">{loan.date}</td>
                     <td className="px-6 py-4 text-center">
-                      <span className="px-2.5 py-1 rounded-full bg-amber-400/10 text-amber-400 text-xs font-medium border border-amber-400/20">
+                      <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-medium border border-amber-300">
                         En Uso
                       </span>
                     </td>
@@ -487,21 +487,21 @@ export default function Prestamos() {
                             loan as unknown as Record<string, string | number>
                           )
                         }
-                        className="text-blue-400 hover:text-blue-300 font-medium p-1.5 border border-blue-400/20 bg-blue-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="text-[#59321F] hover:text-[#F8F3EB] p-1.5 border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] rounded-lg transition-all cursor-pointer"
                         title="Imprimir Vale de Salida"
                       >
                         <Printer className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleReturn(loan)}
-                        className="text-emerald-400 hover:text-emerald-300 font-medium text-xs border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="text-emerald-800 hover:text-white font-medium text-xs border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 px-3 py-1.5 rounded-lg transition-all cursor-pointer"
                       >
                         Registrar Devolución
                       </button>
                       {canDelete && (
                         <button
                           onClick={() => setDeleteTarget({ kind: "loan", data: loan })}
-                          className="text-red-400 hover:text-red-300 p-1.5 border border-red-400/20 bg-red-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all cursor-pointer"
                           title="Eliminar préstamo"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -515,7 +515,7 @@ export default function Prestamos() {
           </table>
         ) : (
           <table className="w-full text-sm text-left">
-            <thead className="bg-white/5 border-b border-white/10 text-zinc-400 font-medium">
+            <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
               <tr>
                 <th className="px-6 py-4">ID Consumo</th>
                 <th className="px-6 py-4">Suministro</th>
@@ -525,31 +525,31 @@ export default function Prestamos() {
                 <th className="px-6 py-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-[#D9C2A3]/50">
               {filteredConsumption.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
+                  <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]/70">
                     No se encontraron registros de consumo.
                   </td>
                 </tr>
               ) : (
                 filteredConsumption.map((cons) => (
-                  <tr key={cons.id} className="hover:bg-white/5 transition-colors group">
-                    <td className="px-6 py-4 font-mono text-zinc-300">{cons.id}</td>
+                  <tr key={cons.id} className="hover:bg-[#F8F3EB] transition-colors group">
+                    <td className="px-6 py-4 font-mono text-xs text-[#59321F]/70">{cons.id}</td>
                     <td className="px-6 py-4 font-medium flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+                      <div className="w-8 h-8 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
                         <PackageMinus className="w-4 h-4" />
                       </div>
                       <div>
-                        <div>{cons.item}</div>
-                        <div className="text-xs text-zinc-500 font-mono">{cons.sku}</div>
+                        <div className="text-[#292522] font-semibold">{cons.item}</div>
+                        <div className="text-xs text-[#59321F]/60 font-mono">{cons.sku}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">{cons.user}</td>
-                    <td className="px-6 py-4 text-center font-bold text-rose-400">-{cons.qty}</td>
+                    <td className="px-6 py-4 text-[#292522]">{cons.user}</td>
+                    <td className="px-6 py-4 text-center font-bold text-rose-700">-{cons.qty}</td>
                     <td className="px-6 py-4">
-                      <div className="text-zinc-300">{cons.date}</div>
-                      <div className="text-xs text-zinc-500 mt-0.5">{cons.reason}</div>
+                      <div className="text-[#292522]">{cons.date}</div>
+                      <div className="text-xs text-[#59321F]/70 mt-0.5">{cons.reason}</div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="inline-flex items-center gap-2">
@@ -560,7 +560,7 @@ export default function Prestamos() {
                               cons as unknown as Record<string, string | number>
                             )
                           }
-                          className="text-blue-400 hover:text-blue-300 font-medium p-1.5 border border-blue-400/20 bg-blue-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center"
+                          className="text-[#59321F] hover:text-[#F8F3EB] font-medium p-1.5 border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] rounded-lg transition-all inline-flex items-center cursor-pointer"
                           title="Imprimir Vale de Consumo"
                         >
                           <Printer className="w-4 h-4" />
@@ -568,7 +568,7 @@ export default function Prestamos() {
                         {canDelete && (
                           <button
                             onClick={() => setDeleteTarget({ kind: "consumption", data: cons })}
-                            className="text-red-400 hover:text-red-300 p-1.5 border border-red-400/20 bg-red-400/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center"
+                            className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all inline-flex items-center cursor-pointer"
                             title="Eliminar consumo"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -607,40 +607,40 @@ export default function Prestamos() {
 
       {/* Modal de Salida */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="p-6 border-b border-white/10">
-              <h2 className="text-xl font-bold">Registrar Nueva Salida</h2>
-              <p className="text-sm text-zinc-400">Selecciona el tipo de movimiento de inventario.</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#292522]/60 backdrop-blur-sm">
+          <div className="bg-[#F8F3EB] border border-[#D9C2A3] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-[#292522]">
+            <div className="p-6 border-b border-[#D9C2A3] bg-white/60">
+              <h2 className="text-xl font-bold text-[#292522]">Registrar Nueva Salida</h2>
+              <p className="text-sm text-[#59321F]/70">Selecciona el tipo de movimiento de inventario.</p>
             </div>
             <form onSubmit={handleCreateMovement}>
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="text-sm font-medium text-zinc-300 mb-1.5 block">Tipo de Salida</label>
+                  <label className="text-sm font-medium text-[#59321F] mb-1.5 block">Tipo de Salida</label>
                   <select
                     value={movementType}
                     onChange={(e) => setMovementType(e.target.value as "prestamo" | "consumo")}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 text-white appearance-none"
+                    className="w-full bg-white border border-[#D9C2A3] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 text-[#292522] appearance-none"
                   >
-                    <option value="prestamo" className="bg-zinc-900">
+                    <option value="prestamo" className="bg-[#F8F3EB]">
                       Préstamo (Equipos retornables)
                     </option>
-                    <option value="consumo" className="bg-zinc-900">
+                    <option value="consumo" className="bg-[#F8F3EB]">
                       Consumo Local (Suministros no retornables)
                     </option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                  <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                     Producto / Artículo *
                   </label>
                   <select
                     required
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 text-white appearance-none"
+                    className="w-full bg-white border border-[#D9C2A3] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 text-[#292522] appearance-none"
                   >
-                    <option value="" disabled className="bg-zinc-900 text-zinc-500">
+                    <option value="" disabled className="bg-[#F8F3EB] text-[#59321F]/50">
                       {availableProducts.length > 0
                         ? "Selecciona un producto..."
                         : "No hay productos en inventario. Registra uno primero en Productos."}
@@ -650,7 +650,7 @@ export default function Prestamos() {
                         key={p.id}
                         value={p.id}
                         disabled={p.stock <= 0}
-                        className="bg-zinc-900 disabled:text-zinc-600"
+                        className="bg-[#F8F3EB] disabled:text-zinc-400"
                       >
                         {p.name} ({p.stock > 0 ? `Stock: ${p.stock}` : "Agotado"})
                       </option>
@@ -659,7 +659,7 @@ export default function Prestamos() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                    <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       Cantidad *
                     </label>
                     <input
@@ -669,11 +669,11 @@ export default function Prestamos() {
                       required
                       value={formQty}
                       onChange={(e) => setFormQty(Number(e.target.value))}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+                      className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                    <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       Responsable *
                     </label>
                     <input
@@ -681,35 +681,35 @@ export default function Prestamos() {
                       required
                       value={formUser}
                       onChange={(e) => setFormUser(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+                      className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40"
                       placeholder="Ej. Ana Martínez / Depto. IT"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-zinc-300 mb-1.5 block">
+                  <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                     Motivo / Observaciones
                   </label>
                   <textarea
                     value={formReason}
                     onChange={(e) => setFormReason(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 min-h-[80px]"
+                    className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 min-h-[80px]"
                     placeholder="Ej. Préstamo para evento en exteriores..."
                   ></textarea>
                 </div>
               </div>
-              <div className="p-6 border-t border-white/10 bg-white/5 flex justify-end gap-3">
+              <div className="p-6 border-t border-[#D9C2A3] bg-white/50 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-[#59321F] hover:text-[#292522] transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-4 py-2 bg-white text-black rounded-lg text-sm font-semibold hover:bg-zinc-200 transition-colors flex items-center gap-2"
+                  className="px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
                 >
                   {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>{isSaving ? "Guardando..." : "Confirmar Salida"}</span>
