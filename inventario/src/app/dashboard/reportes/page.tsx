@@ -291,9 +291,9 @@ export default function Reportes() {
     monthOptions.find((m) => m.key === selectedMonthKey) || monthOptions[0];
 
   return (
-    <main className="flex-1 p-8 overflow-y-auto">
+    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
       {/* Encabezado */}
-      <header className="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4 mb-8">
+      <header className="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4 mb-6 md:mb-8">
         <div>
           <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
             <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
@@ -302,8 +302,8 @@ export default function Reportes() {
             <span>/</span>
             <span className="text-[#292522] font-medium">Reportes Mensuales y Análisis</span>
           </div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold tracking-tight text-[#292522]">Reportes por Mes y Categoría</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Reportes por Mes y Categoría</h1>
             {isDbConnected ? (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
                 <Database className="w-3 h-3" /> Supabase Conectado
@@ -685,8 +685,9 @@ export default function Reportes() {
           </div>
         </div>
 
-        <table className="w-full text-sm text-left">
-          <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left min-w-[720px]">
+            <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
             <tr>
               <th className="px-6 py-4">Fecha</th>
               <th className="px-6 py-4">Producto</th>
@@ -765,7 +766,8 @@ export default function Reportes() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
 
       {/* Bitácora de Auditoría de Usuarios del Sistema */}

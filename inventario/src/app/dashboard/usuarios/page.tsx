@@ -167,8 +167,8 @@ export default function UsuariosPage() {
   }
 
   return (
-    <main className="flex-1 p-8 overflow-y-auto">
-      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
+    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6 md:mb-8">
         <div>
           <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
             <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
@@ -177,8 +177,8 @@ export default function UsuariosPage() {
             <span>/</span>
             <span className="text-[#292522] font-medium">Control de Acceso</span>
           </div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold tracking-tight text-[#292522]">Gestión de Usuarios</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Gestión de Usuarios</h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#D9C2A3]/50 text-[#59321F] border border-[#A96F3F]/40">
               <Shield className="w-3 h-3" /> Panel del Administrador
             </span>
@@ -199,7 +199,8 @@ export default function UsuariosPage() {
 
       {/* Tabla de Usuarios */}
       <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
-        <table className="w-full text-sm text-left">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left min-w-[680px]">
           <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
             <tr>
               <th className="px-6 py-4">Usuario</th>
@@ -315,7 +316,8 @@ export default function UsuariosPage() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
 
       {/* Modal: Crear Nuevo Usuario */}
@@ -363,7 +365,7 @@ export default function UsuariosPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-semibold uppercase tracking-wider text-[#59321F] mb-1.5 block">
                       Correo Electrónico

@@ -44,7 +44,7 @@ export default function Prestamos() {
   const [movementType, setMovementType] = useState<"prestamo" | "consumo">("prestamo");
   const [selectedProductId, setSelectedProductId] = useState("");
   const [formUser, setFormUser] = useState("");
-  const [formQty, setFormQty] = useState(1);
+  const [formQty, setFormQty] = useState("1");
   const [formReason, setFormReason] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -319,7 +319,7 @@ export default function Prestamos() {
 
       setIsModalOpen(false);
       setFormUser("");
-      setFormQty(1);
+      setFormQty("1");
       setFormReason("");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error al registrar salida";
@@ -354,8 +354,8 @@ export default function Prestamos() {
   }
 
   return (
-    <main className="flex-1 p-8 overflow-y-auto">
-      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
+    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6 md:mb-8">
         <div>
           <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
             <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
@@ -364,8 +364,8 @@ export default function Prestamos() {
             <span>/</span>
             <span className="text-[#292522] font-medium">Movimientos y Salidas</span>
           </div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold tracking-tight text-[#292522]">Préstamos y Consumo</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Préstamos y Consumo</h1>
             {isDbConnected ? (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
                 <Database className="w-3 h-3" /> Supabase Conectado
@@ -391,7 +391,7 @@ export default function Prestamos() {
       </header>
 
       {/* Tabs */}
-      <div className="flex gap-4 border-b border-[#D9C2A3] mb-6">
+      <div className="flex gap-4 border-b border-[#D9C2A3] mb-6 overflow-x-auto">
         <button
           onClick={() => setActiveTab("prestamos")}
           className={`flex items-center gap-2 pb-3 px-1 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
@@ -424,7 +424,7 @@ export default function Prestamos() {
 
       {/* Toolbar */}
       <div className="bg-white/90 border border-[#D9C2A3] rounded-2xl p-4 mb-6 flex justify-between items-center shadow-sm">
-        <div className="relative w-96">
+        <div className="relative w-full md:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A96F3F]" />
           <input
             type="text"
@@ -444,7 +444,8 @@ export default function Prestamos() {
             <span>Cargando movimientos...</span>
           </div>
         ) : activeTab === "prestamos" ? (
-          <table className="w-full text-sm text-left">
+          <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left min-w-[680px]">
             <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
               <tr>
                 <th className="px-6 py-4">Folio</th>
@@ -513,8 +514,10 @@ export default function Prestamos() {
               )}
             </tbody>
           </table>
+          </div>
         ) : (
-          <table className="w-full text-sm text-left">
+          <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left min-w-[680px]">
             <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
               <tr>
                 <th className="px-6 py-4">ID Consumo</th>
@@ -581,6 +584,7 @@ export default function Prestamos() {
               )}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 
@@ -657,7 +661,7 @@ export default function Prestamos() {
                     ))}
                   </select>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       Cantidad *
@@ -668,7 +672,8 @@ export default function Prestamos() {
                       max={availableProducts.find((p) => p.id === selectedProductId)?.stock || undefined}
                       required
                       value={formQty}
-                      onChange={(e) => setFormQty(Number(e.target.value))}
+                      onChange={(e) => setFormQty(e.target.value.replace(/^0+(?=\d)/, ""))}
+                      placeholder="1"
                       className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40"
                     />
                   </div>

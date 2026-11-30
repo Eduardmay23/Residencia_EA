@@ -71,7 +71,7 @@ export default function Productos() {
   // Form states for new product
   const [formName, setFormName] = useState("");
   const [formSku, setFormSku] = useState("");
-  const [formStock, setFormStock] = useState<number>(0);
+  const [formStock, setFormStock] = useState<string>("");
   const [formCategory, setFormCategory] = useState("");
   const [isSavingProduct, setIsSavingProduct] = useState(false);
 
@@ -182,7 +182,7 @@ export default function Productos() {
     setEditingProduct(null);
     setFormName("");
     setFormSku("");
-    setFormStock(0);
+    setFormStock("");
     setFormCategory("");
     setProductImage(null);
     setIsModalOpen(true);
@@ -192,7 +192,7 @@ export default function Productos() {
     setEditingProduct(item);
     setFormName(item.name);
     setFormSku(item.sku);
-    setFormStock(item.stock);
+    setFormStock(String(item.stock));
     setFormCategory(item.cat);
     setProductImage(item.image_url || null);
     setPreviewProduct(null);
@@ -308,7 +308,7 @@ export default function Productos() {
       setEditingProduct(null);
       setFormName("");
       setFormSku("");
-      setFormStock(0);
+      setFormStock("");
       setFormCategory("");
       setProductImage(null);
       setIsModalOpen(false);
@@ -430,8 +430,8 @@ export default function Productos() {
   }
 
   return (
-    <main className="flex-1 p-8 overflow-y-auto">
-      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8">
+    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6 md:mb-8">
         <div>
           <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
             <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
@@ -440,8 +440,8 @@ export default function Productos() {
             <span>/</span>
             <span className="text-[#292522] font-medium">Productos</span>
           </div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold tracking-tight text-[#292522]">Inventario General</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Inventario General</h1>
             {isDbConnected ? (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
                 <Database className="w-3 h-3" /> Supabase Conectado
@@ -575,7 +575,8 @@ export default function Productos() {
 
       {/* DataTable */}
       <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
-        <table className="w-full text-sm text-left">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left min-w-[680px]">
           <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
             <tr>
               <th className="px-6 py-4">Producto</th>
@@ -704,6 +705,7 @@ export default function Productos() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Product Preview Modal */}
@@ -968,7 +970,7 @@ export default function Productos() {
                     placeholder="Ej. Cámara Canon EOS R5"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       SKU (Código único) *
@@ -990,7 +992,7 @@ export default function Productos() {
                       type="number"
                       min={0}
                       value={formStock}
-                      onChange={(e) => setFormStock(Number(e.target.value))}
+                      onChange={(e) => setFormStock(e.target.value.replace(/^0+(?=\d)/, ""))}
                       className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F]"
                       placeholder="0"
                     />

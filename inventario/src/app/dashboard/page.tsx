@@ -63,10 +63,10 @@ export default function Dashboard() {
   ];
 
   return (
-    <main className="flex-1 p-8 overflow-y-auto">
-      <header className="mb-10">
-        <div className="flex items-center gap-3 mb-1">
-          <h1 className="text-3xl font-bold text-[#292522]">Bienvenido de nuevo</h1>
+    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+      <header className="mb-6 md:mb-10">
+        <div className="flex flex-wrap items-center gap-3 mb-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292522]">Bienvenido de nuevo</h1>
           {isDbConnected ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
               <Database className="w-3 h-3" /> Supabase Activo

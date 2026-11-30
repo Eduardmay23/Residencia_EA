@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { Package2, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, ShieldCheck, User, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Package2, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, ShieldCheck, User, Loader2, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -14,6 +14,7 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { profile, user, isAdmin, canAccess, signOut, loading } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -72,21 +73,64 @@ export default function DashboardLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F3EB] text-[#292522] flex font-sans overflow-hidden relative">
+    <div className="min-h-screen md:h-screen md:overflow-hidden bg-[#F8F3EB] text-[#292522] flex flex-col md:flex-row font-sans overflow-x-hidden relative">
       {/* Subtle Warm Background Accents */}
       <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-[#D9C2A3]/25 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#A96F3F]/10 rounded-full blur-[120px] pointer-events-none" />
 
-      {/* Sidebar */}
-      <aside className="w-64 bg-[#292522] border-r border-[#59321F]/40 text-[#F8F3EB] flex flex-col relative z-20 shrink-0">
-        <div className="p-6 flex items-center gap-3">
-          <div className="w-10 h-10 bg-[#59321F] border border-[#A96F3F]/40 rounded-xl flex items-center justify-center shadow-md">
-            <Package2 className="w-6 h-6 text-[#F8F3EB]" />
+      {/* Mobile Top Bar */}
+      <header className="md:hidden bg-[#292522] text-[#F8F3EB] border-b border-[#59321F]/40 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 bg-[#59321F] border border-[#A96F3F]/40 rounded-lg flex items-center justify-center">
+            <Package2 className="w-4 h-4 text-[#F8F3EB]" />
           </div>
           <div>
-            <span className="text-xl font-bold tracking-tight text-[#F8F3EB] block leading-tight">Inventario</span>
-            <span className="text-[10px] text-[#D9C2A3]/70 font-mono tracking-wider uppercase">DECD System</span>
+            <span className="text-base font-bold tracking-tight block leading-tight">Inventario</span>
+            <span className="text-[9px] text-[#D9C2A3]/70 font-mono tracking-wider uppercase">DECD System</span>
           </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className="p-2 rounded-lg text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50 transition-colors"
+          aria-label="Abrir menú"
+        >
+          <Menu className="w-6 h-6" />
+        </button>
+      </header>
+
+      {/* Mobile Drawer Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-[#292522]/60 backdrop-blur-sm z-40 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar (Drawer en móvil, fijo en escritorio) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#292522] border-r border-[#59321F]/40 text-[#F8F3EB] flex flex-col shrink-0 transform transition-transform duration-200 ease-out md:static md:h-screen md:translate-x-0 ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="p-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-[#59321F] border border-[#A96F3F]/40 rounded-xl flex items-center justify-center shadow-md">
+              <Package2 className="w-6 h-6 text-[#F8F3EB]" />
+            </div>
+            <div>
+              <span className="text-xl font-bold tracking-tight text-[#F8F3EB] block leading-tight">Inventario</span>
+              <span className="text-[10px] text-[#D9C2A3]/70 font-mono tracking-wider uppercase">DECD System</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="md:hidden p-1.5 rounded-lg text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50"
+            aria-label="Cerrar menú"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {/* User Card */}
@@ -121,6 +165,7 @@ export default function DashboardLayout({
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                     isActive
                       ? "bg-[#A96F3F] text-[#F8F3EB] font-semibold shadow-md"
@@ -147,7 +192,7 @@ export default function DashboardLayout({
       </aside>
 
       {/* Main Content wrapper */}
-      <div className="flex-1 relative z-10 flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 relative z-10 flex flex-col min-h-[calc(100vh-57px)] md:h-screen overflow-y-auto md:overflow-hidden">
         {children}
       </div>
     </div>
