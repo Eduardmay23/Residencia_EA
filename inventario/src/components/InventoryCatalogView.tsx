@@ -40,6 +40,9 @@ import {
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { ItemType, ItemCondition } from "@/types";
+
+// Las herramientas no manejan categorías propias: se guardan con este valor fijo
+const TOOLS_CATEGORY_NAME = "Herramientas";
 import AccessDenied from "@/components/AccessDenied";
 import ConfirmDeleteModal from "@/components/ConfirmDeleteModal";
 
@@ -253,8 +256,16 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
 
   const handleSaveItem = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formName.trim() || !formCategory) {
-      alert("Por favor completa el nombre y la categoría.");
+    // Las herramientas no usan categoría: se guardan automáticamente como "Herramientas"
+    const targetIsTool = (editingItem ? formItemType : itemType) === "tool";
+    const finalCategory = targetIsTool ? TOOLS_CATEGORY_NAME : formCategory;
+
+    if (!formName.trim()) {
+      alert("Por favor completa el nombre.");
+      return;
+    }
+    if (!targetIsTool && (!formCategory || isReservedToolsCategory(formCategory))) {
+      alert("Por favor selecciona una categoría para el producto.");
       return;
     }
 
@@ -268,7 +279,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
           const updated = await updateProduct(editingItem.id, {
             name: formName.trim(),
             sku: finalSku,
-            category_name: formCategory,
+            category_name: finalCategory,
             stock: parsedStock,
             item_type: formItemType,
             condition: formCondition,
@@ -314,7 +325,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                     ...p,
                     name: formName.trim(),
                     sku: finalSku,
-                    cat: formCategory,
+                    cat: finalCategory,
                     stock: parsedStock,
                     condition: formCondition,
                     image_url: itemImage,
@@ -328,7 +339,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
         const created = await createProduct({
           name: formName.trim(),
           sku: finalSku,
-          category_name: formCategory,
+          category_name: finalCategory,
           stock: parsedStock,
           item_type: itemType,
           condition: formCondition,
@@ -358,7 +369,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
         const newLocalItem: CatalogItem = {
           name: formName.trim(),
           sku: finalSku,
-          cat: formCategory,
+          cat: finalCategory,
           stock: parsedStock,
           loaned: 0,
           lowStockThreshold: 5,
@@ -580,13 +591,15 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <button
-            onClick={() => setIsCategoryModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-[#292522] rounded-lg text-sm font-medium transition-all cursor-pointer"
-          >
-            <Tag className="w-4 h-4 text-[#A96F3F]" />
-            Categorías
-          </button>
+          {!isTool && (
+            <button
+              onClick={() => setIsCategoryModalOpen(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-[#292522] rounded-lg text-sm font-medium transition-all cursor-pointer"
+            >
+              <Tag className="w-4 h-4 text-[#A96F3F]" />
+              Categorías
+            </button>
+          )}
           <button
             onClick={handleExportCSV}
             className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-[#292522] rounded-lg text-sm font-medium transition-all cursor-pointer"
@@ -620,7 +633,8 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
 
         {/* Dropdowns & Reset */}
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Categoría Filter */}
+          {/* Categoría Filter (solo en Productos) */}
+          {!isTool && (
           <div className="relative flex items-center min-w-[160px]">
             <Filter className="absolute left-3 w-4 h-4 text-[#A96F3F] pointer-events-none" />
             <select
@@ -639,6 +653,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
             </select>
             <ChevronDown className="absolute right-2.5 w-4 h-4 text-[#59321F]/60 pointer-events-none" />
           </div>
+          )}
 
           {/* Condición física Filter */}
           <div className="relative flex items-center min-w-[165px]">
@@ -732,7 +747,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
               <tr>
                 <th className="px-6 py-4">{singular}</th>
                 <th className="px-6 py-4">SKU</th>
-                <th className="px-6 py-4">Categoría</th>
+                {!isTool && <th className="px-6 py-4">Categoría</th>}
                 <th className="px-6 py-4 text-center">Estado físico</th>
                 <th className="px-6 py-4 text-center">Stock</th>
                 <th className="px-6 py-4 text-center">Prestados</th>
@@ -742,7 +757,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
             <tbody className="divide-y divide-[#D9C2A3]/50">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-[#59321F]">
+                  <td colSpan={isTool ? 6 : 7} className="px-6 py-12 text-center text-[#59321F]">
                     <div className="flex items-center justify-center gap-2">
                       <Loader2 className="w-5 h-5 animate-spin text-[#A96F3F]" />
                       <span>Cargando {plural.toLowerCase()} de la base de datos...</span>
@@ -751,7 +766,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                 </tr>
               ) : filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-[#59321F]/70">
+                  <td colSpan={isTool ? 6 : 7} className="px-6 py-12 text-center text-[#59321F]/70">
                     {hasActiveFilters ? (
                       <div className="flex flex-col items-center gap-2">
                         <p>No se encontraron registros que coincidan con los filtros aplicados.</p>
@@ -796,11 +811,13 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                         </div>
                       </td>
                       <td className="px-6 py-4 text-[#59321F]/80 font-mono text-xs">{item.sku}</td>
-                      <td className="px-6 py-4">
-                        <span className="px-2.5 py-1 rounded-full bg-[#D9C2A3]/40 text-xs text-[#59321F] font-medium">
-                          {item.cat}
-                        </span>
-                      </td>
+                      {!isTool && (
+                        <td className="px-6 py-4">
+                          <span className="px-2.5 py-1 rounded-full bg-[#D9C2A3]/40 text-xs text-[#59321F] font-medium">
+                            {item.cat}
+                          </span>
+                        </td>
+                      )}
                       <td className="px-6 py-4 text-center">
                         <span
                           className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium border ${cond.badgeClass}`}
@@ -920,10 +937,12 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
 
                 <div className="flex-1 space-y-3 w-full">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#D9C2A3]/50 text-[#59321F] border border-[#D9C2A3] flex items-center gap-1.5">
-                      <Tag className="w-3 h-3 text-[#A96F3F]" />
-                      {previewItem.cat}
-                    </span>
+                    {!isTool && (
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#D9C2A3]/50 text-[#59321F] border border-[#D9C2A3] flex items-center gap-1.5">
+                        <Tag className="w-3 h-3 text-[#A96F3F]" />
+                        {previewItem.cat}
+                      </span>
+                    )}
 
                     <span
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 ${
@@ -1197,6 +1216,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {formItemType === "product" && (
                   <div>
                     <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       Categoría *
@@ -1227,7 +1247,8 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                       </button>
                     </div>
                   </div>
-                  <div>
+                  )}
+                  <div className={formItemType === "product" ? "" : "sm:col-span-2"}>
                     <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
                       Estado físico *
                     </label>
@@ -1252,7 +1273,14 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                     </label>
                     <select
                       value={formItemType}
-                      onChange={(e) => setFormItemType(e.target.value as ItemType)}
+                      onChange={(e) => {
+                        const nextType = e.target.value as ItemType;
+                        setFormItemType(nextType);
+                        // Al pasar a Producto, obligar a elegir una categoría válida
+                        if (nextType === "product" && isReservedToolsCategory(formCategory)) {
+                          setFormCategory("");
+                        }
+                      }}
                       className="w-full bg-white border border-[#D9C2A3] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 text-[#292522]"
                     >
                       <option value="product" className="bg-[#F8F3EB] text-[#292522]">
