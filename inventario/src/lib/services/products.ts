@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
 import { logActivity } from '@/lib/services/activity';
-import { Product } from '@/types';
+import { Product, ItemType, ItemCondition } from '@/types';
 
 export interface DbProduct {
   id: string;
@@ -11,6 +11,8 @@ export interface DbProduct {
   stock: number;
   loaned: number;
   low_stock_threshold: number;
+  item_type?: ItemType | null;
+  condition?: ItemCondition | null;
   image_url?: string | null;
   created_at?: string;
   updated_at?: string;
@@ -25,21 +27,41 @@ export function mapDbProductToProduct(row: DbProduct): Product {
     stock: row.stock ?? 0,
     loaned: row.loaned ?? 0,
     lowStockThreshold: row.low_stock_threshold ?? 5,
+    item_type: row.item_type || 'product',
+    condition: row.condition || 'bueno',
     image_url: row.image_url ?? null,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
 }
 
-export async function getProducts(): Promise<Product[]> {
+export async function getProducts(itemType?: ItemType): Promise<Product[]> {
   try {
     const supabase = createClient();
-    const { data, error } = await supabase
+    let query = supabase
       .from('products')
       .select('*')
       .order('created_at', { ascending: false });
 
+    if (itemType === 'tool') {
+      query = query.eq('item_type', 'tool');
+    } else if (itemType === 'product') {
+      query = query.or('item_type.eq.product,item_type.is.null');
+    }
+
+    const { data, error } = await query;
+
     if (error) {
+      // Fallback si todavía no se ha ejecutado herramientas_y_estado.sql en Supabase
+      if (itemType === 'product') {
+        const fallback = await supabase
+          .from('products')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!fallback.error && fallback.data) {
+          return (fallback.data as DbProduct[]).map(mapDbProductToProduct);
+        }
+      }
       console.error('Error fetching products:', error);
       return [];
     }
@@ -56,11 +78,14 @@ export async function createProduct(payload: {
   sku: string;
   category_name: string;
   stock: number;
+  item_type?: ItemType;
+  condition?: ItemCondition;
   image_url?: string | null;
   createdBy?: string;
 }): Promise<Product | null> {
   const supabase = createClient();
   const actor = payload.createdBy || 'Sistema';
+  const typeLabel = payload.item_type === 'tool' ? 'la herramienta' : 'el producto';
   const { data, error } = await supabase
     .from('products')
     .insert([
@@ -71,6 +96,8 @@ export async function createProduct(payload: {
         stock: payload.stock,
         loaned: 0,
         low_stock_threshold: 5,
+        item_type: payload.item_type || 'product',
+        condition: payload.condition || 'bueno',
         image_url: payload.image_url,
       },
     ])
@@ -91,7 +118,7 @@ export async function createProduct(payload: {
         quantity: payload.stock,
         requested_by: actor,
         dispatched_by: actor,
-        reason: 'Alta inicial de producto',
+        reason: payload.item_type === 'tool' ? 'Alta inicial de herramienta' : 'Alta inicial de producto',
       },
     ]);
   }
@@ -99,7 +126,7 @@ export async function createProduct(payload: {
   // Registrar auditoría
   await logActivity(
     'product_added',
-    `Registró el producto "${payload.name}" (SKU: ${payload.sku}, Stock inicial: ${payload.stock})`,
+    `Registró ${typeLabel} "${payload.name}" (SKU: ${payload.sku}, Stock inicial: ${payload.stock})`,
     payload.createdBy
   );
 
@@ -113,6 +140,8 @@ export async function updateProduct(
     sku: string;
     category_name: string;
     stock: number;
+    item_type?: ItemType;
+    condition?: ItemCondition;
     image_url?: string | null;
     updatedBy?: string;
   }
@@ -122,7 +151,7 @@ export async function updateProduct(
 
   const { data: prev } = await supabase
     .from('products')
-    .select('stock, name')
+    .select('stock, name, item_type')
     .eq('id', productId)
     .single();
 
@@ -133,6 +162,8 @@ export async function updateProduct(
       sku: payload.sku,
       category_name: payload.category_name,
       stock: payload.stock,
+      ...(payload.item_type ? { item_type: payload.item_type } : {}),
+      ...(payload.condition ? { condition: payload.condition } : {}),
       image_url: payload.image_url,
       updated_at: new Date().toISOString(),
     })
@@ -161,9 +192,10 @@ export async function updateProduct(
     }
   }
 
+  const typeLabel = prev?.item_type === 'tool' ? 'la herramienta' : 'el producto';
   await logActivity(
     'product_updated',
-    `Actualizó el producto "${payload.name}" (SKU: ${payload.sku}, Stock: ${payload.stock})`,
+    `Actualizó ${typeLabel} "${payload.name}" (SKU: ${payload.sku}, Stock: ${payload.stock})`,
     payload.updatedBy
   );
 

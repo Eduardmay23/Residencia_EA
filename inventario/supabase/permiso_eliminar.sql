@@ -113,3 +113,19 @@ CREATE POLICY "movimientos_update" ON public.movements FOR UPDATE
   USING (auth.role() = 'authenticated' OR auth.role() = 'anon');
 CREATE POLICY "movimientos_delete" ON public.movements FOR DELETE
   USING (public.user_can_delete());
+
+-- ---------- CATEGORÍAS ----------
+DROP POLICY IF EXISTS "Permitir todo a usuarios autenticados en categorias" ON public.categories;
+DROP POLICY IF EXISTS "categorias_select" ON public.categories;
+DROP POLICY IF EXISTS "categorias_insert" ON public.categories;
+DROP POLICY IF EXISTS "categorias_update" ON public.categories;
+DROP POLICY IF EXISTS "categorias_delete" ON public.categories;
+
+CREATE POLICY "categorias_select" ON public.categories FOR SELECT
+  USING (auth.role() = 'authenticated' OR auth.role() = 'anon');
+CREATE POLICY "categorias_insert" ON public.categories FOR INSERT
+  WITH CHECK (auth.role() = 'authenticated' OR auth.role() = 'anon');
+CREATE POLICY "categorias_update" ON public.categories FOR UPDATE
+  USING (auth.role() = 'authenticated' OR auth.role() = 'anon');
+CREATE POLICY "categorias_delete" ON public.categories FOR DELETE
+  USING (public.user_can_delete());

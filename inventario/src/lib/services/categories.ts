@@ -38,3 +38,25 @@ export async function createCategory(name: string, description?: string): Promis
   return data;
 }
 
+export async function deleteCategory(categoryName: string): Promise<boolean> {
+  const supabase = createClient();
+
+  const { data: deleted, error } = await supabase
+    .from('categories')
+    .delete()
+    .eq('name', categoryName)
+    .select('id');
+
+  if (error) {
+    console.error('Error deleting category:', error);
+    throw error;
+  }
+
+  if (!deleted || deleted.length === 0) {
+    throw new Error('No tienes permiso para eliminar esta categoría o ya no existe en la tabla de categorías.');
+  }
+
+  await logActivity('stock_adjusted', `Eliminó la categoría "${categoryName}"`);
+  return true;
+}
+

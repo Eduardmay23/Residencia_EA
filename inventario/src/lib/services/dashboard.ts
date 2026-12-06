@@ -2,9 +2,11 @@ import { createClient } from '@/lib/supabase/client';
 
 export interface DashboardMetrics {
   totalProducts: number;
-  totalStock: number;
   lowStockAlerts: number;
+  dailyConsumption: number;
   activeLoans: number;
+  totalStock: number;
+  totalTools: number;
 }
 
 export interface ActivityItem {
@@ -21,19 +23,34 @@ export async function getDashboardData(): Promise<{
   try {
     const supabase = createClient();
 
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
     // Consultas en paralelo
-    const [productsRes, loansRes, activitiesRes] = await Promise.all([
-      supabase.from('products').select('stock, low_stock_threshold'),
+    const [productsRes, loansRes, dailyMovRes, activitiesRes] = await Promise.all([
+      supabase.from('products').select('stock, low_stock_threshold, item_type'),
       supabase.from('loans').select('id').eq('status', 'active'),
+      supabase
+        .from('movements')
+        .select('quantity')
+        .eq('type', 'consumption')
+        .gte('date', startOfToday.toISOString()),
       supabase.from('activities').select('*').order('created_at', { ascending: false }).limit(5),
     ]);
 
-    const products = productsRes.data || [];
-    const totalProducts = products.length;
-    const totalStock = products.reduce((acc, p) => acc + (p.stock || 0), 0);
-    const lowStockAlerts = products.filter(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const allItems: any[] = productsRes.data || [];
+    const totalProducts = allItems.filter((p) => (p.item_type || 'product') === 'product').length;
+    const totalTools = allItems.filter((p) => p.item_type === 'tool').length;
+    const totalStock = allItems.reduce((acc, p) => acc + (p.stock || 0), 0);
+    const lowStockAlerts = allItems.filter(
       (p) => (p.stock || 0) < (p.low_stock_threshold || 5)
     ).length;
+
+    const dailyConsumption = (dailyMovRes.data || []).reduce(
+      (acc, m) => acc + (m.quantity || 0),
+      0
+    );
 
     const activeLoans = (loansRes.data || []).length;
 
@@ -54,10 +71,10 @@ export async function getDashboardData(): Promise<{
           act.type === 'loan_created'
             ? 'Nuevo Préstamo'
             : act.type === 'loan_returned'
-            ? 'Devolución'
-            : act.type === 'product_added'
-            ? 'Producto Registrado'
-            : 'Movimiento de Inventario',
+              ? 'Devolución'
+              : act.type === 'product_added'
+                ? 'Producto Registrado'
+                : 'Movimiento de Inventario',
         details: act.details,
         timeAgo,
       };
@@ -66,9 +83,11 @@ export async function getDashboardData(): Promise<{
     return {
       metrics: {
         totalProducts,
-        totalStock,
         lowStockAlerts,
+        dailyConsumption,
         activeLoans,
+        totalStock,
+        totalTools,
       },
       recentActivities,
     };
@@ -77,9 +96,11 @@ export async function getDashboardData(): Promise<{
     return {
       metrics: {
         totalProducts: 0,
-        totalStock: 0,
         lowStockAlerts: 0,
+        dailyConsumption: 0,
         activeLoans: 0,
+        totalStock: 0,
+        totalTools: 0,
       },
       recentActivities: [],
     };

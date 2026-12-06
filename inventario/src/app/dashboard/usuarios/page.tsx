@@ -479,7 +479,7 @@ export default function UsuariosPage() {
                           <Trash2 className="w-4 h-4 text-red-600" />
                           <div>
                             <p className="text-sm font-medium text-[#292522]">Permiso para Eliminar</p>
-                            <p className="text-xs text-red-700/80">Borrar productos, préstamos, consumos y movimientos</p>
+                            <p className="text-xs text-red-700/80">Borrar productos, herramientas, categorías, préstamos y movimientos</p>
                           </div>
                         </div>
                         <input

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Package2, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, ShieldCheck, User, Loader2, Menu, X } from "lucide-react";
+import { Package2, Wrench, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, ShieldCheck, User, Loader2, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -50,6 +50,12 @@ export default function DashboardLayout({
       href: "/dashboard/productos",
       label: "Productos",
       icon: Package2,
+      show: showInventory,
+    },
+    {
+      href: "/dashboard/herramientas",
+      label: "Herramientas",
+      icon: Wrench,
       show: showInventory,
     },
     {

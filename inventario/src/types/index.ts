@@ -20,6 +20,9 @@ export interface UserProfile {
   created_at?: string;
 }
 
+export type ItemType = 'product' | 'tool';
+export type ItemCondition = 'nuevo' | 'bueno' | 'regular' | 'mantenimiento' | 'danado';
+
 export interface Product {
   id: string;
   name: string;
@@ -28,6 +31,8 @@ export interface Product {
   stock: number;
   loaned: number;
   lowStockThreshold: number;
+  item_type?: ItemType;
+  condition?: ItemCondition;
   image_url?: string | null;
   created_at?: string;
   updated_at?: string;

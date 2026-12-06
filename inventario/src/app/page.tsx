@@ -113,7 +113,7 @@ export default function Login() {
   };
 
   const inputClass =
-    "w-full bg-[#F8F3EB]/95 border border-[#D9C2A3] text-[#292522] rounded-lg py-2.5 pl-10 pr-3 text-sm placeholder:text-[#292522]/45 focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F] transition-all";
+    "w-full bg-[#F8F3EB]/80 border border-[#D9C2A3] text-[#292522] rounded-lg py-2.5 pl-10 pr-3 text-sm placeholder:text-[#292522]/55 focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F] focus:bg-[#F8F3EB]/95 transition-all";
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4 overflow-hidden font-sans">
@@ -127,17 +127,17 @@ export default function Login() {
         className="object-cover object-center -z-20"
       />
       {/* Capa ligera para dar contraste a la tarjeta */}
-      <div className="absolute inset-0 bg-[#292522]/25 -z-10" />
+      <div className="absolute inset-0 bg-[#292522]/10 -z-10" />
 
       {/* Tarjeta de inicio de sesión */}
-      <div className="w-full max-w-sm bg-[#F8F3EB]/85 backdrop-blur-md border border-[#D9C2A3] rounded-xl shadow-2xl px-7 py-8">
+      <div className="w-full max-w-[320px] bg-[#F8F3EB]/45 backdrop-blur-[3px] border border-[#F8F3EB]/60 rounded-xl shadow-xl px-6 py-6">
         {/* Logo y encabezado */}
-        <div className="flex flex-col items-center mb-6">
-          <div className="w-14 h-14 bg-[#59321F] border border-[#A96F3F]/40 rounded-xl flex items-center justify-center mb-3 shadow-md">
-            <Package2 className="text-[#F8F3EB] w-8 h-8" />
+        <div className="flex flex-col items-center mb-5">
+          <div className="w-12 h-12 bg-[#59321F] border border-[#A96F3F]/40 rounded-xl flex items-center justify-center mb-2.5 shadow-md">
+            <Package2 className="text-[#F8F3EB] w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#292522] tracking-tight">DECD Inventario</h1>
-          <p className="text-[#59321F]/80 text-xs mt-1 text-center font-medium">
+          <h1 className="text-xl font-extrabold text-[#292522] tracking-tight">DECD Inventario</h1>
+          <p className="text-black text-xs mt-0.5 text-center font-semibold">
             {isFirstAdmin
               ? "Configura la cuenta del Super Administrador"
               : "Sistema de control de inventario"}
@@ -236,7 +236,7 @@ export default function Login() {
         </form>
 
         {!isFirstAdmin && (
-          <p className="text-center text-[11px] text-[#292522]/75 mt-5">
+          <p className="text-center text-[11px] text-[#292522] font-medium mt-4">
             ¿Olvidaste tu contraseña? Contacta al administrador del sistema.
           </p>
         )}
