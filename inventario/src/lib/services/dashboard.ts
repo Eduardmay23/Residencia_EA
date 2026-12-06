@@ -44,7 +44,7 @@ export async function getDashboardData(): Promise<{
     const totalTools = allItems.filter((p) => p.item_type === 'tool').length;
     const totalStock = allItems.reduce((acc, p) => acc + (p.stock || 0), 0);
     const lowStockAlerts = allItems.filter(
-      (p) => (p.stock || 0) < (p.low_stock_threshold || 5)
+      (p) => (p.stock || 0) === 0
     ).length;
 
     const dailyConsumption = (dailyMovRes.data || []).reduce(

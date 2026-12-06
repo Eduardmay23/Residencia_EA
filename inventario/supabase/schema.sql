@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
 CREATE TABLE IF NOT EXISTS public.products (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
-    sku TEXT NOT NULL UNIQUE,
+    sku TEXT NOT NULL DEFAULT 'SIN CODIGO',
     category_id UUID REFERENCES public.categories(id) ON DELETE SET NULL,
     category_name TEXT, -- Desnormalizado opcional para compatibilidad rápida con la UI
     stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),

@@ -29,7 +29,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { getProducts, createProduct, updateProduct, deleteProduct } from "@/lib/services/products";
-import { getCategories, createCategory, deleteCategory } from "@/lib/services/categories";
+import {
+  getCategories,
+  createCategory,
+  deleteCategory,
+  formatCategoryName,
+  normalizeCategoryKey,
+  isReservedToolsCategory,
+} from "@/lib/services/categories";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { ItemType, ItemCondition } from "@/types";
@@ -246,10 +253,12 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
 
   const handleSaveItem = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formName.trim() || !formSku.trim() || !formCategory) {
-      alert("Por favor completa el nombre, SKU y categoría.");
+    if (!formName.trim() || !formCategory) {
+      alert("Por favor completa el nombre y la categoría.");
       return;
     }
+
+    const finalSku = formSku.trim() || "SIN CODIGO";
 
     setIsSavingItem(true);
     try {
@@ -258,7 +267,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
         if (isDbConnected && editingItem.id) {
           const updated = await updateProduct(editingItem.id, {
             name: formName.trim(),
-            sku: formSku.trim(),
+            sku: finalSku,
             category_name: formCategory,
             stock: parsedStock,
             item_type: formItemType,
@@ -300,11 +309,11 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
         } else {
           setItems((prev) =>
             prev.map((p) =>
-              p.sku === editingItem.sku
+              p === editingItem
                 ? {
                     ...p,
                     name: formName.trim(),
-                    sku: formSku.trim(),
+                    sku: finalSku,
                     cat: formCategory,
                     stock: parsedStock,
                     condition: formCondition,
@@ -318,7 +327,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
       } else if (isDbConnected) {
         const created = await createProduct({
           name: formName.trim(),
-          sku: formSku.trim(),
+          sku: finalSku,
           category_name: formCategory,
           stock: parsedStock,
           item_type: itemType,
@@ -348,7 +357,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
       } else {
         const newLocalItem: CatalogItem = {
           name: formName.trim(),
-          sku: formSku.trim(),
+          sku: finalSku,
           cat: formCategory,
           stock: parsedStock,
           loaned: 0,
@@ -379,18 +388,39 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
 
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    const name = newCategoryName.trim();
-    if (!name) return;
+    const formatted = formatCategoryName(newCategoryName);
+    if (!formatted) return;
+
+    // Bloquear "Herramienta(s)" en el apartado de Productos (en mayúsculas, minúsculas o con acentos)
+    if (!isTool && isReservedToolsCategory(formatted)) {
+      alert(
+        'La categoría "Herramientas" está deshabilitada en Productos porque ya existe un apartado dedicado para Herramientas.'
+      );
+      return;
+    }
 
     setIsSavingCategory(true);
     try {
+      let finalName = formatted;
       if (isDbConnected) {
-        await createCategory(name);
+        const res = await createCategory(formatted);
+        finalName = res.category.name;
+        if (res.alreadyExisted) {
+          alert(`La categoría "${finalName}" ya existe (se evitó el duplicado y quedó seleccionada).`);
+        }
+      } else {
+        const targetKey = normalizeCategoryKey(formatted);
+        const dup = categories.find((c) => normalizeCategoryKey(c) === targetKey);
+        if (dup) {
+          finalName = dup;
+          alert(`La categoría "${finalName}" ya existe (se evitó el duplicado y quedó seleccionada).`);
+        }
       }
-      if (!categories.includes(name)) {
-        setCategories((prev) => [...prev, name]);
+
+      if (!categories.some((c) => normalizeCategoryKey(c) === normalizeCategoryKey(finalName))) {
+        setCategories((prev) => [...prev, finalName].sort((a, b) => a.localeCompare(b, "es")));
       }
-      setFormCategory(name);
+      setFormCategory(finalName);
       setNewCategoryName("");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error al crear categoría";
@@ -453,6 +483,11 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
       setIsDeleting(false);
     }
   };
+
+  // En Productos, ocultar la categoría reservada "Herramienta(s)" en los selectores
+  const visibleCategories = isTool
+    ? categories
+    : categories.filter((c) => !isReservedToolsCategory(c));
 
   const hasActiveFilters =
     searchTerm !== "" || categoryFilter !== "all" || statusFilter !== "all" || conditionFilter !== "all";
@@ -596,7 +631,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
               <option value="all" className="bg-[#F8F3EB] text-[#292522]">
                 Todas las categorías
               </option>
-              {categories.map((c) => (
+              {visibleCategories.map((c) => (
                 <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
                   {c}
                 </option>
@@ -1115,16 +1150,37 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
-                      SKU (Código único) *
+                      SKU / Código
                     </label>
                     <input
                       type="text"
-                      required
                       value={formSku}
                       onChange={(e) => setFormSku(e.target.value)}
                       className="w-full bg-white border border-[#D9C2A3] text-[#292522] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 focus:border-[#A96F3F]"
-                      placeholder={isTool ? "HER-TAL-001" : "CAM-CAN-001"}
+                      placeholder="SIN CODIGO o fecha"
                     />
+                    <div className="flex gap-1.5 mt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setFormSku("SIN CODIGO")}
+                        className="px-2 py-0.5 text-[11px] font-medium rounded bg-[#D9C2A3]/40 hover:bg-[#59321F] text-[#59321F] hover:text-[#F8F3EB] border border-[#D9C2A3] transition-colors cursor-pointer"
+                      >
+                        Sin código
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const now = new Date();
+                          const dd = String(now.getDate()).padStart(2, "0");
+                          const mm = String(now.getMonth() + 1).padStart(2, "0");
+                          const yyyy = now.getFullYear();
+                          setFormSku(`${dd}/${mm}/${yyyy}`);
+                        }}
+                        className="px-2 py-0.5 text-[11px] font-medium rounded bg-[#D9C2A3]/40 hover:bg-[#A96F3F] text-[#59321F] hover:text-[#F8F3EB] border border-[#D9C2A3] transition-colors cursor-pointer"
+                      >
+                        Fecha de hoy
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
@@ -1155,7 +1211,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                         <option value="" disabled className="text-[#59321F]/50">
                           Selecciona...
                         </option>
-                        {categories.map((c) => (
+                        {visibleCategories.map((c) => (
                           <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
                             {c}
                           </option>
@@ -1334,6 +1390,20 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                   <span>Crear</span>
                 </button>
               </div>
+              {newCategoryName.trim() && (
+                <p className="text-[11px] text-[#59321F]/75 mt-1.5">
+                  {!isTool && isReservedToolsCategory(newCategoryName) ? (
+                    <span className="text-red-700 font-medium">
+                      Categoría reservada: usa el apartado de Herramientas.
+                    </span>
+                  ) : (
+                    <>
+                      Se guardará como:{" "}
+                      <strong className="text-[#292522]">{formatCategoryName(newCategoryName)}</strong>
+                    </>
+                  )}
+                </p>
+              )}
             </form>
 
             <div className="p-6 max-h-64 overflow-y-auto space-y-2">

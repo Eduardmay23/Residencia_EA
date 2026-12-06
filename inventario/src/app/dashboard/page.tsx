@@ -57,7 +57,7 @@ export default function Dashboard() {
     {
       label: "Productos por agotarse",
       value: loading ? "..." : metrics.lowStockAlerts.toLocaleString(),
-      subtitle: "Stock menor a 5 unidades o agotado",
+      subtitle: "Artículos sin existencias (stock en 0)",
       href: "/dashboard/productos",
       icon: AlertTriangle,
       color: "text-red-700",
