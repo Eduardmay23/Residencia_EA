@@ -1,5 +1,17 @@
 import { createClient } from '@/lib/supabase/client';
 import { deleteLoan, deleteConsumption } from '@/lib/services/loans';
+import { isReservedToolsCategory } from '@/lib/services/categories';
+import { ItemCondition, ItemType } from '@/types';
+
+export type ReportScope = 'product' | 'tool' | 'all';
+
+export interface ConditionSummary {
+  condition: ItemCondition;
+  label: string;
+  itemsCount: number;
+  stockInMonth: number;
+  percentage: number;
+}
 
 export interface MonthOption {
   key: string; // ej. "2026-11"
@@ -33,6 +45,8 @@ export interface ProductReportItem {
   name: string;
   sku: string;
   category: string;
+  itemType: ItemType;
+  condition: ItemCondition;
   stock: number;
   loansInMonth: number;
   consumptionInMonth: number;
@@ -46,6 +60,7 @@ export interface MovementReportItem {
   productName: string;
   sku: string;
   category: string;
+  itemType: ItemType;
   type: 'loan' | 'consumption' | 'addition' | 'adjustment';
   quantity: number;
   user: string;
@@ -55,6 +70,7 @@ export interface MovementReportItem {
 export interface MonthlyAnalysisReport {
   selectedMonth: MonthOption;
   selectedCategory: string; // "all" o nombre de categoría
+  scope: ReportScope;
   availableCategories: string[];
   metrics: {
     totalStockInMonth: number;
@@ -64,10 +80,19 @@ export interface MonthlyAnalysisReport {
     totalEntriesInMonth: number;
   };
   categoriesSummary: CategorySummary[];
+  conditionSummary: ConditionSummary[];
   products: ProductReportItem[];
   movements: MovementReportItem[];
   auditLogs: AuditLogItem[];
 }
+
+const CONDITION_META: { key: ItemCondition; label: string }[] = [
+  { key: 'nuevo', label: 'Nuevo' },
+  { key: 'bueno', label: 'Bueno' },
+  { key: 'regular', label: 'Regular' },
+  { key: 'mantenimiento', label: 'En mantenimiento' },
+  { key: 'danado', label: 'Dañado' },
+];
 
 const CATEGORY_COLORS = [
   'bg-blue-500',
@@ -119,13 +144,20 @@ export function getAvailableMonths(count = 12): MonthOption[] {
 
 export async function getMonthlyCategoryReport(
   monthKey: string,
-  selectedCategory = 'all'
+  selectedCategory = 'all',
+  scope: ReportScope = 'product'
 ): Promise<MonthlyAnalysisReport> {
   const months = getAvailableMonths(12);
   const selectedMonth = months.find((m) => m.key === monthKey) || months[0];
 
   const startDate = new Date(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
   const endDate = new Date(selectedMonth.year, selectedMonth.month + 1, 0, 23, 59, 59);
+
+  const matchesScope = (rawType?: string | null) => {
+    const normalizedType: ItemType = rawType === 'tool' ? 'tool' : 'product';
+    if (scope === 'all') return true;
+    return normalizedType === scope;
+  };
 
   try {
     const supabase = createClient();
@@ -135,11 +167,11 @@ export async function getMonthlyCategoryReport(
       supabase.from('products').select('*').order('name', { ascending: true }),
       supabase
         .from('loans')
-        .select('*, products(id, name, sku, category_name)')
+        .select('*, products(id, name, sku, category_name, item_type)')
         .order('loan_date', { ascending: false }),
       supabase
         .from('movements')
-        .select('*, products(id, name, sku, category_name)')
+        .select('*, products(id, name, sku, category_name, item_type)')
         .order('date', { ascending: false }),
       supabase.from('categories').select('name').order('name', { ascending: true }),
       supabase
@@ -152,7 +184,8 @@ export async function getMonthlyCategoryReport(
     ]);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const allProducts: any[] = productsRes.data || [];
+    const allProductsRaw: any[] = productsRes.data || [];
+    const allProducts = allProductsRaw.filter((p) => matchesScope(p.item_type));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const allLoans: any[] = loansRes.data || [];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -183,21 +216,31 @@ export async function getMonthlyCategoryReport(
       };
     });
 
-    // Obtener lista única de categorías disponibles
+    // Obtener lista única de categorías disponibles según el apartado seleccionado
     const catSet = new Set<string>();
-    dbCategories.forEach((c) => catSet.add(c.name));
+    if (scope === 'all') {
+      dbCategories.forEach((c) => catSet.add(c.name));
+    } else if (scope === 'product') {
+      dbCategories.forEach((c) => {
+        if (!isReservedToolsCategory(c.name)) catSet.add(c.name);
+      });
+    }
     allProducts.forEach((p) => {
-      if (p.category_name) catSet.add(p.category_name);
+      if (p.category_name) {
+        if (scope === 'product' && isReservedToolsCategory(p.category_name)) return;
+        catSet.add(p.category_name);
+      }
     });
-    const availableCategories = Array.from(catSet);
+    const availableCategories = Array.from(catSet).sort((a, b) => a.localeCompare(b, 'es'));
 
-    // 2. Filtrar movimientos y préstamos correspondientes al mes seleccionado
+    // 2. Filtrar movimientos y préstamos correspondientes al mes y apartado seleccionados
     const movementsInMonth: MovementReportItem[] = [];
 
     allLoans.forEach((l) => {
       const loanDate = new Date(l.loan_date || l.created_at);
       if (loanDate >= startDate && loanDate <= endDate) {
         const prod = l.products || {};
+        if (!matchesScope(prod.item_type)) return;
         const cat = prod.category_name || 'Sin categoría';
 
         if (selectedCategory === 'all' || cat === selectedCategory) {
@@ -207,6 +250,7 @@ export async function getMonthlyCategoryReport(
             productName: prod.name || 'Artículo',
             sku: prod.sku || 'N/A',
             category: cat,
+            itemType: prod.item_type === 'tool' ? 'tool' : 'product',
             type: 'loan',
             quantity: l.quantity || 1,
             user: l.loaned_to || 'Usuario',
@@ -220,6 +264,7 @@ export async function getMonthlyCategoryReport(
       const movDate = new Date(m.date);
       if (movDate >= startDate && movDate <= endDate) {
         const prod = m.products || {};
+        if (!matchesScope(prod.item_type)) return;
         const cat = prod.category_name || 'Sin categoría';
 
         if (selectedCategory === 'all' || cat === selectedCategory) {
@@ -229,6 +274,7 @@ export async function getMonthlyCategoryReport(
             productName: prod.name || 'Suministro',
             sku: prod.sku || 'N/A',
             category: cat,
+            itemType: prod.item_type === 'tool' ? 'tool' : 'product',
             type: m.type as 'consumption' | 'addition' | 'adjustment',
             quantity: m.quantity || 1,
             user: m.requested_by || 'Usuario',
@@ -300,6 +346,8 @@ export async function getMonthlyCategoryReport(
         name: p.name,
         sku: p.sku,
         category: cat,
+        itemType: p.item_type === 'tool' ? 'tool' : 'product',
+        condition: (p.condition as ItemCondition) || 'bueno',
         stock: stockAtMonthEnd,
         loansInMonth: loansCount,
         consumptionInMonth: consumptionCount,
@@ -312,6 +360,21 @@ export async function getMonthlyCategoryReport(
     const productStatsList: ProductReportItem[] = Object.values(productStatsMap).filter(
       (p) => selectedCategory === 'all' || p.category === selectedCategory
     );
+
+    // 4b. Resumen por estado físico (útil especialmente para herramientas)
+    const totalItemsForCondition = productStatsList.length;
+    const conditionSummary: ConditionSummary[] = CONDITION_META.map(({ key, label }) => {
+      const matching = productStatsList.filter((item) => item.condition === key);
+      const itemsCount = matching.length;
+      const stockInMonth = matching.reduce((acc, item) => acc + item.stock, 0);
+      return {
+        condition: key,
+        label,
+        itemsCount,
+        stockInMonth,
+        percentage: totalItemsForCondition > 0 ? Math.round((itemsCount / totalItemsForCondition) * 100) : 0,
+      };
+    });
 
     // 5. Agrupación y resumen por Categoría
     const catGroup: Record<string, CategorySummary> = {};
@@ -369,6 +432,7 @@ export async function getMonthlyCategoryReport(
     allMovements.forEach((m) => {
       const movDate = new Date(m.date);
       if (movDate >= startDate && movDate <= endDate && m.type === 'addition') {
+        if (!matchesScope(m.products?.item_type)) return;
         const cat = m.products?.category_name || 'Sin categoría';
         if (selectedCategory === 'all' || cat === selectedCategory) {
           totalEntriesInMonth += m.quantity || 1;
@@ -379,6 +443,7 @@ export async function getMonthlyCategoryReport(
     return {
       selectedMonth,
       selectedCategory,
+      scope,
       availableCategories,
       metrics: {
         totalStockInMonth,
@@ -388,6 +453,7 @@ export async function getMonthlyCategoryReport(
         totalEntriesInMonth,
       },
       categoriesSummary,
+      conditionSummary,
       products: productStatsList,
       movements: movementsInMonth,
       auditLogs,
@@ -397,6 +463,7 @@ export async function getMonthlyCategoryReport(
     return {
       selectedMonth,
       selectedCategory,
+      scope,
       availableCategories: [],
       metrics: {
         totalStockInMonth: 0,
@@ -406,6 +473,7 @@ export async function getMonthlyCategoryReport(
         totalEntriesInMonth: 0,
       },
       categoriesSummary: [],
+      conditionSummary: [],
       products: [],
       movements: [],
       auditLogs: [],
