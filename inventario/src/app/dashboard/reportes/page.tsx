@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import {
   BarChart3,
-  PieChart,
   Activity,
   Download,
   Calendar,
@@ -139,26 +138,6 @@ export default function Reportes() {
         ? "Todas las Categorías"
         : `Categoría: ${selectedCategory}`;
 
-    const conditionSectionHtml =
-      selectedScope === "tool"
-        ? `
-          <h2 class="text-lg font-bold mb-3 border-b pb-2">Estado Físico de Herramientas</h2>
-          <div class="grid grid-cols-5 gap-3 mb-8">
-            ${reportData.conditionSummary
-              .map(
-                (c) => `
-              <div class="p-3 bg-zinc-50 border border-zinc-200 rounded-xl text-center">
-                <p class="text-[11px] font-bold text-zinc-500 uppercase">${c.label}</p>
-                <p class="text-xl font-bold text-zinc-900 mt-1">${c.itemsCount}</p>
-                <p class="text-[11px] text-zinc-500">${c.stockInMonth} u. (${c.percentage}%)</p>
-              </div>
-            `
-              )
-              .join("")}
-          </div>
-        `
-        : "";
-
     const html = `
       <html>
         <head>
@@ -205,8 +184,6 @@ export default function Reportes() {
               <p class="text-2xl font-bold text-amber-600">${reportData.metrics.totalConsumptionInMonth}</p>
             </div>
           </div>
-
-          ${conditionSectionHtml}
 
           <!-- Desglose según filtro -->
           ${
@@ -508,60 +485,12 @@ export default function Reportes() {
         )}
       </div>
 
-      {/* Resumen por Estado Físico (visible en pestaña de Herramientas) */}
-      {selectedScope === "tool" && !loading && reportData && (
-        <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 mb-8 shadow-sm">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
-              <Wrench className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-[#292522]">Estado Físico de Herramientas</h2>
-              <p className="text-xs text-[#59321F]/70">
-                Distribución actual por condición física {selectedCategory === "all" ? "en todo el módulo" : `en ${selectedCategory}`}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {reportData.conditionSummary.map((item) => {
-              const style = getConditionStyle(item.condition);
-              return (
-                <div
-                  key={item.condition}
-                  className="p-3.5 rounded-xl bg-[#F8F3EB]/80 border border-[#D9C2A3]/70 flex flex-col justify-between"
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${style.cls}`}>
-                      {item.label}
-                    </span>
-                    <span className="text-xs font-mono font-semibold text-[#59321F]/80">
-                      {item.percentage}%
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-2xl font-bold text-[#292522]">{item.itemsCount}</span>
-                    <span className="text-xs text-[#59321F]/70">{item.stockInMonth} u.</span>
-                  </div>
-                  <div className="w-full bg-[#D9C2A3]/40 rounded-full h-1.5 mt-2 overflow-hidden">
-                    <div
-                      className={`h-full ${style.bar} rounded-full transition-all duration-500`}
-                      style={{ width: `${item.percentage === 0 ? 0 : Math.max(4, item.percentage)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Contenido Principal según Filtro */}
       {selectedCategory === "all" ? (
         /* VISTA GENERAL: Consolidado de Todas las Categorías */
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div className="mb-8">
           {/* Gráfico de Distribución de Stock / Salidas por Categoría */}
-          <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 lg:col-span-2 flex flex-col shadow-sm">
+          <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 flex flex-col shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
@@ -681,47 +610,6 @@ export default function Reportes() {
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Tarjeta de Resumen Rápido y Acceso por Categoría */}
-          <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#A96F3F]">
-                  <PieChart className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-[#292522]">Explorador Rápido</h2>
-                  <p className="text-sm text-[#59321F]/70">Filtra una categoría con un clic</p>
-                </div>
-              </div>
-
-              <p className="text-xs text-[#59321F]/80 mb-4">
-                Haz clic en cualquiera de las siguientes categorías para aislar y ver el informe específico de sus {activeScopeMeta.nounPlural} en {currentMonthOption.label}:
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {reportData?.availableCategories.length === 0 ? (
-                  <p className="text-xs text-[#59321F]/60 italic">
-                    Sin categorías disponibles en este apartado.
-                  </p>
-                ) : (
-                  reportData?.availableCategories.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setSelectedCategory(c)}
-                      className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#F8F3EB] hover:bg-[#59321F] border border-[#D9C2A3] text-[#59321F] hover:text-[#F8F3EB] transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>{c}</span>
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#D9C2A3]/30 border border-[#A96F3F]/30 text-xs text-[#59321F] mt-6">
-              💡 <strong>Tip de precisión:</strong> Al pulsar una categoría verás el balance detallado producto por producto de ese mes.
-            </div>
           </div>
         </div>
       ) : (
