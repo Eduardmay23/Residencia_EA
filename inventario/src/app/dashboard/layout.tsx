@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Package2, Wrench, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, ShieldCheck, User, Loader2, Menu, X, Moon, Sun } from "lucide-react";
+import { Package2, Wrench, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, Loader2, Menu, X, Moon, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -13,7 +13,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { profile, user, isAdmin, canAccess, signOut, loading } = useAuth();
+  const { user, isAdmin, canAccess, signOut, loading } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -153,9 +153,8 @@ export default function DashboardLayout({
 
       {/* Sidebar (Drawer en móvil, fijo en escritorio) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#292522] border-r border-[#59321F]/40 text-[#F8F3EB] flex flex-col shrink-0 transform transition-transform duration-200 ease-out md:static md:h-screen md:translate-x-0 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#292522] border-r border-[#59321F]/40 text-[#F8F3EB] flex flex-col shrink-0 transform transition-transform duration-200 ease-out md:static md:h-screen md:translate-x-0 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <div className="p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -177,27 +176,6 @@ export default function DashboardLayout({
           </button>
         </div>
 
-        {/* User Card */}
-        <div className="px-4 mb-2">
-          <div className="p-3 rounded-2xl bg-[#59321F]/40 border border-[#A96F3F]/30 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#292522] border border-[#A96F3F]/40 flex items-center justify-center text-[#F8F3EB]">
-              {isAdmin ? <ShieldCheck className="w-5 h-5 text-[#D9C2A3]" /> : <User className="w-5 h-5 text-[#A96F3F]" />}
-            </div>
-            <div className="overflow-hidden">
-              <p className="text-sm font-semibold text-[#F8F3EB] truncate">
-                {profile?.full_name || user?.email?.split("@")[0] || (loading ? "Cargando..." : "Invitado")}
-              </p>
-              <p className="text-[11px] text-[#D9C2A3] flex items-center gap-1 font-medium">
-                {isAdmin ? (
-                  <span className="text-[#D9C2A3]">Super Admin</span>
-                ) : (
-                  <span>Usuario Estándar</span>
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-
         {/* Navigation */}
         <nav className="flex-1 px-4 space-y-1 mt-3 overflow-y-auto">
           {navItems
@@ -210,11 +188,10 @@ export default function DashboardLayout({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                    isActive
-                      ? "bg-[#A96F3F] text-[#F8F3EB] font-semibold shadow-md"
-                      : "text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50"
-                  }`}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${isActive
+                    ? "bg-[#A96F3F] text-[#F8F3EB] font-semibold shadow-md"
+                    : "text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50"
+                    }`}
                 >
                   <Icon className={`w-5 h-5 ${isActive ? "text-[#F8F3EB]" : "text-[#D9C2A3]"}`} />
                   <span>{item.label}</span>
