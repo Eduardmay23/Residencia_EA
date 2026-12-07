@@ -326,6 +326,36 @@ export async function createConsumption(payload: {
   return data;
 }
 
+export async function updateConsumptionEvidence(
+  consumptionId: string,
+  evidenceImageData: string,
+  actorName?: string
+): Promise<boolean> {
+  const supabase = createClient();
+
+  const { data: mov, error } = await supabase
+    .from('movements')
+    .update({ evidence_image_data: evidenceImageData })
+    .eq('id', consumptionId)
+    .select('id, requested_by, products(name)')
+    .single();
+
+  if (error) {
+    console.error('Error updating consumption evidence:', error);
+    throw error;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const prodName = (mov?.products as any)?.name || 'Suministro';
+  await logActivity(
+    'product_updated',
+    `Adjuntó evidencia de consumo de "${prodName}" (${mov?.requested_by || 'usuario'})`,
+    actorName
+  );
+
+  return true;
+}
+
 export async function deleteLoan(loanId: string, restoreStock: boolean = true): Promise<boolean> {
   const supabase = createClient();
 
