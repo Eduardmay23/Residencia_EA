@@ -298,6 +298,10 @@ export async function deleteLoan(loanId: string, restoreStock: boolean = true): 
     console.error('Error fetching loan to delete:', fetchErr);
   }
 
+  if (loan && loan.status === 'active') {
+    throw new Error('No se puede eliminar un préstamo pendiente. Primero registra su devolución.');
+  }
+
   // 2. Eliminar préstamo (.select() devuelve las filas realmente borradas)
   const { data: deleted, error } = await supabase
     .from('loans')
@@ -342,7 +346,7 @@ export async function deleteLoan(loanId: string, restoreStock: boolean = true): 
   return true;
 }
 
-export async function deleteConsumption(consumptionId: string, restoreStock: boolean = true): Promise<boolean> {
+export async function deleteConsumption(consumptionId: string, restoreStock: boolean = false): Promise<boolean> {
   const supabase = createClient();
 
   // 1. Obtener detalles del movimiento

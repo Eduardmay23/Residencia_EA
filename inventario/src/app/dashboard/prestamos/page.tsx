@@ -245,7 +245,7 @@ export default function Prestamos() {
     }
   };
 
-  const handleConfirmReturn = async (printAfter: boolean) => {
+  const handleConfirmReturn = async () => {
     if (!returnTarget) return;
     if (!returnEvidenceImage) {
       alert("Por favor adjunta una foto de evidencia para registrar la devolución.");
@@ -278,10 +278,6 @@ export default function Prestamos() {
       );
       setReturnTarget(null);
       setReturnEvidenceImage(null);
-
-      if (printAfter) {
-        handlePrintVoucher("DEVOLUCIÓN", updatedLoan as unknown as Record<string, string | number>);
-      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error al procesar devolución";
       alert(msg);
@@ -292,13 +288,18 @@ export default function Prestamos() {
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget || !canDelete) return;
+    if (deleteTarget.kind === "loan" && deleteTarget.data.status === "active") {
+      alert("No puedes eliminar un préstamo pendiente. Primero registra su devolución.");
+      setDeleteTarget(null);
+      return;
+    }
     setIsDeleting(true);
     try {
       if (deleteTarget.kind === "loan") {
-        if (isDbConnected) await deleteLoan(deleteTarget.data.id, true);
+        if (isDbConnected) await deleteLoan(deleteTarget.data.id, false);
         setLoans((prev) => prev.filter((l) => l.id !== deleteTarget.data.id));
       } else {
-        if (isDbConnected) await deleteConsumption(deleteTarget.data.id, true);
+        if (isDbConnected) await deleteConsumption(deleteTarget.data.id, false);
         setConsumptions((prev) => prev.filter((c) => c.id !== deleteTarget.data.id));
       }
       if (isDbConnected) {
@@ -556,7 +557,7 @@ export default function Prestamos() {
                 : "text-[#59321F]/70 hover:text-[#292522]"
                 }`}
             >
-              En Uso ({activeLoansCount})
+              Pendientes ({activeLoansCount})
             </button>
             <button
               type="button"
@@ -638,7 +639,7 @@ export default function Prestamos() {
                           </span>
                         ) : (
                           <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-medium border border-amber-300">
-                            En Uso
+                            Pendiente
                           </span>
                         )}
                       </td>
@@ -690,9 +691,15 @@ export default function Prestamos() {
                           )}
                           {canDelete && (
                             <button
+                              type="button"
+                              disabled={loan.status === "active"}
                               onClick={() => setDeleteTarget({ kind: "loan", data: loan })}
-                              className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all cursor-pointer"
-                              title="Eliminar préstamo"
+                              className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-50 disabled:hover:text-red-600"
+                              title={
+                                loan.status === "active"
+                                  ? "Devuelve el préstamo primero para poder eliminarlo"
+                                  : "Eliminar préstamo"
+                              }
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -796,8 +803,8 @@ export default function Prestamos() {
         }
         warning={
           deleteTarget?.kind === "loan"
-            ? "Las unidades prestadas se regresarán automáticamente al stock disponible del producto."
-            : "Las unidades consumidas se regresarán automáticamente al stock disponible del producto."
+            ? "Solo se eliminará este registro del historial; el stock ya fue reintegrado al devolverse."
+            : "Solo se eliminará este registro del historial de consumos; no modificará el stock actual del producto."
         }
         loading={isDeleting}
         onConfirm={handleConfirmDelete}
@@ -1033,20 +1040,11 @@ export default function Prestamos() {
               <button
                 type="button"
                 disabled={isReturning || !returnEvidenceImage}
-                onClick={() => handleConfirmReturn(false)}
+                onClick={handleConfirmReturn}
                 className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isReturning && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Confirmar Devolución</span>
-              </button>
-              <button
-                type="button"
-                disabled={isReturning || !returnEvidenceImage}
-                onClick={() => handleConfirmReturn(true)}
-                className="px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Printer className="w-4 h-4" />
-                <span>Devolver e Imprimir</span>
               </button>
             </div>
           </div>

@@ -254,7 +254,7 @@ export async function getMonthlyCategoryReport(
             type: 'loan',
             quantity: l.quantity || 1,
             user: l.loaned_to || 'Usuario',
-            reason: `Préstamo de equipo (${l.status === 'active' ? 'En uso' : 'Devuelto'})`,
+            reason: `Préstamo de equipo (${l.status === 'active' ? 'Pendiente' : 'Devuelto'})`,
           });
         }
       }
@@ -483,9 +483,8 @@ export async function getMonthlyCategoryReport(
 
 export async function deleteReportMovement(movementId: string, type: string): Promise<boolean> {
   if (type === 'loan') {
-    // Si el préstamo sigue activo, las unidades regresan al stock
-    return deleteLoan(movementId, true);
+    return deleteLoan(movementId, false);
   }
-  // Los consumos regresan sus unidades al stock; ingresos/ajustes solo se borran del historial
-  return deleteConsumption(movementId, type === 'consumption');
+  // Eliminar del historial sin sumar unidades al stock actual
+  return deleteConsumption(movementId, false);
 }
