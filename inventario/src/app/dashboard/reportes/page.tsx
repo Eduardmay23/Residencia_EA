@@ -6,8 +6,6 @@ import {
   Activity,
   Download,
   Calendar,
-  Database,
-  AlertCircle,
   Loader2,
   Layers,
   Filter,
@@ -348,15 +346,6 @@ export default function Reportes() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Reportes por Mes y Categoría</h1>
-            {isDbConnected ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
-                <Database className="w-3 h-3" /> Supabase Conectado
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#D9C2A3]/50 text-[#59321F] border border-[#A96F3F]/40">
-                <AlertCircle className="w-3 h-3" /> Modo Demo
-              </span>
-            )}
           </div>
           <p className="text-[#59321F]/80 mt-1">
             Consulta el histórico de existencias de cualquier mes y filtra por categoría específica o consolidado general.

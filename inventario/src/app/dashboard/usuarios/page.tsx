@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import {
   UserPlus,
-  Shield,
   ShieldAlert,
   X,
   Package2,
@@ -179,9 +178,6 @@ export default function UsuariosPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Gestión de Usuarios</h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#D9C2A3]/50 text-[#59321F] border border-[#A96F3F]/40">
-              <Shield className="w-3 h-3" /> Panel del Administrador
-            </span>
           </div>
           <p className="text-[#59321F]/80 mt-1">
             Crea usuarios y define a qué apartados del inventario tiene permiso acceder cada uno.

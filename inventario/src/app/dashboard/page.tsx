@@ -8,8 +8,6 @@ import {
   Layers,
   AlertTriangle,
   ClipboardList,
-  Database,
-  AlertCircle,
   PackageMinus,
   Wrench,
 } from "lucide-react";
@@ -25,14 +23,12 @@ export default function Dashboard() {
     totalStock: 0,
     totalTools: 0,
   });
-  const [isDbConnected, setIsDbConnected] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadStats() {
       setLoading(true);
       const configured = isSupabaseConfigured();
-      setIsDbConnected(configured);
 
       if (configured) {
         const data = await getDashboardData();
@@ -106,15 +102,6 @@ export default function Dashboard() {
       <header className="mb-6 md:mb-10">
         <div className="flex flex-wrap items-center gap-3 mb-1">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#292522]">Bienvenido de nuevo</h1>
-          {isDbConnected ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
-              <Database className="w-3 h-3" /> Supabase Activo
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#D9C2A3]/50 text-[#59321F] border border-[#A96F3F]/40">
-              <AlertCircle className="w-3 h-3" /> Credenciales pendientes
-            </span>
-          )}
         </div>
         <p className="text-[#59321F]/80 text-sm">Resumen dinámico del inventario, consumos y herramientas.</p>
       </header>
