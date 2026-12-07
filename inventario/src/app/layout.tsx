@@ -21,7 +21,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${outfit.variable} h-full antialiased dark`}
+      className={`${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
         <AuthProvider>{children}</AuthProvider>

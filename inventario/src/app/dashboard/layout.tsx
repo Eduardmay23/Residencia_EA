@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Package2, Wrench, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, ShieldCheck, User, Loader2, Menu, X } from "lucide-react";
+import { Package2, Wrench, Users, LayoutDashboard, LogOut, ClipboardList, BarChart3, ShieldCheck, User, Loader2, Menu, X, Moon, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -15,6 +15,33 @@ export default function DashboardLayout({
   const router = useRouter();
   const { profile, user, isAdmin, canAccess, signOut, loading } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem("decd-theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark-theme", darkMode);
+    return () => {
+      document.documentElement.classList.remove("dark-theme");
+    };
+  }, [darkMode]);
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("decd-theme", next ? "dark" : "light");
+      } catch {
+        // Ignorar errores de almacenamiento local
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -79,7 +106,7 @@ export default function DashboardLayout({
   ];
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden bg-[#F8F3EB] text-[#292522] flex flex-col md:flex-row font-sans overflow-x-hidden relative">
+    <div className={`dashboard-shell min-h-screen md:h-screen md:overflow-hidden bg-[#F8F3EB] text-[#292522] flex flex-col md:flex-row font-sans overflow-x-hidden relative ${darkMode ? "dark-theme" : ""}`}>
       {/* Subtle Warm Background Accents */}
       <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-[#D9C2A3]/25 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#A96F3F]/10 rounded-full blur-[120px] pointer-events-none" />
@@ -95,14 +122,25 @@ export default function DashboardLayout({
             <span className="text-[9px] text-[#D9C2A3]/70 font-mono tracking-wider uppercase">DECD System</span>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          className="p-2 rounded-lg text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50 transition-colors"
-          aria-label="Abrir menú"
-        >
-          <Menu className="w-6 h-6" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleDarkMode}
+            className="p-2 rounded-lg text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50 transition-colors cursor-pointer"
+            aria-label={darkMode ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            title={darkMode ? "Modo Claro" : "Modo Oscuro"}
+          >
+            {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 rounded-lg text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50 transition-colors"
+            aria-label="Abrir menú"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+        </div>
       </header>
 
       {/* Mobile Drawer Backdrop */}
@@ -185,8 +223,16 @@ export default function DashboardLayout({
             })}
         </nav>
 
-        {/* Footer (Logout) */}
-        <div className="p-4 mt-auto border-t border-[#59321F]/40">
+        {/* Footer (Theme Toggle & Logout) */}
+        <div className="p-4 mt-auto border-t border-[#59321F]/40 space-y-1">
+          <button
+            type="button"
+            onClick={toggleDarkMode}
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-[#D9C2A3] hover:text-[#F8F3EB] hover:bg-[#59321F]/50 rounded-xl transition-all text-sm font-medium cursor-pointer"
+          >
+            {darkMode ? <Sun className="w-5 h-5 text-amber-300" /> : <Moon className="w-5 h-5" />}
+            <span>{darkMode ? "Modo Claro" : "Modo Oscuro"}</span>
+          </button>
           <button
             onClick={() => signOut()}
             className="w-full flex items-center gap-3 px-4 py-3 text-[#D9C2A3] hover:text-red-300 hover:bg-red-500/15 rounded-xl transition-all text-sm font-medium cursor-pointer"
