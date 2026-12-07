@@ -293,23 +293,23 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                 prev.map((p) =>
                   p.id === editingItem.id
                     ? {
-                        id: updated.id,
-                        name: updated.name,
-                        sku: updated.sku,
-                        cat: updated.category,
-                        stock: updated.stock,
-                        loaned: updated.loaned,
-                        lowStockThreshold: updated.lowStockThreshold,
-                        condition: updated.condition || formCondition,
-                        image_url: updated.image_url,
-                        created_at: updated.created_at,
-                        status:
-                          updated.stock === 0
-                            ? "danger"
-                            : updated.stock < (updated.lowStockThreshold || 5)
+                      id: updated.id,
+                      name: updated.name,
+                      sku: updated.sku,
+                      cat: updated.category,
+                      stock: updated.stock,
+                      loaned: updated.loaned,
+                      lowStockThreshold: updated.lowStockThreshold,
+                      condition: updated.condition || formCondition,
+                      image_url: updated.image_url,
+                      created_at: updated.created_at,
+                      status:
+                        updated.stock === 0
+                          ? "danger"
+                          : updated.stock < (updated.lowStockThreshold || 5)
                             ? "warning"
                             : "ok",
-                      }
+                    }
                     : p
                 )
               );
@@ -320,15 +320,15 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
             prev.map((p) =>
               p === editingItem
                 ? {
-                    ...p,
-                    name: formName.trim(),
-                    sku: finalSku,
-                    cat: finalCategory,
-                    stock: parsedStock,
-                    condition: formCondition,
-                    image_url: itemImage,
-                    status: parsedStock === 0 ? "danger" : parsedStock < 5 ? "warning" : "ok",
-                  }
+                  ...p,
+                  name: formName.trim(),
+                  sku: finalSku,
+                  cat: finalCategory,
+                  stock: parsedStock,
+                  condition: formCondition,
+                  image_url: itemImage,
+                  status: parsedStock === 0 ? "danger" : parsedStock < 5 ? "warning" : "ok",
+                }
                 : p
             )
           );
@@ -441,6 +441,19 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
 
   const handleConfirmDeleteCategory = async () => {
     if (!categoryToDelete || !canDelete) return;
+    const targetKey = normalizeCategoryKey(categoryToDelete);
+    const inStockCount = items.filter(
+      (p) => normalizeCategoryKey(p.cat) === targetKey && p.stock > 0
+    ).length;
+
+    if (inStockCount > 0) {
+      alert(
+        `No se puede eliminar la categoría "${categoryToDelete}" porque tiene ${inStockCount} producto(s) en existencia.`
+      );
+      setCategoryToDelete(null);
+      return;
+    }
+
     setIsDeletingCategory(true);
     try {
       if (isDbConnected) {
@@ -457,6 +470,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "No se pudo eliminar la categoría";
       alert("Error: " + msg);
+      setCategoryToDelete(null);
     } finally {
       setIsDeletingCategory(false);
     }
@@ -624,24 +638,24 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Categoría Filter (solo en Productos) */}
           {!isTool && (
-          <div className="relative flex items-center min-w-[160px]">
-            <Filter className="absolute left-3 w-4 h-4 text-[#A96F3F] pointer-events-none" />
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full bg-[#F8F3EB] border border-[#D9C2A3] text-[#292522] text-sm rounded-lg pl-9 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 appearance-none cursor-pointer hover:border-[#A96F3F] transition-colors"
-            >
-              <option value="all" className="bg-[#F8F3EB] text-[#292522]">
-                Todas las categorías
-              </option>
-              {visibleCategories.map((c) => (
-                <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
-                  {c}
+            <div className="relative flex items-center min-w-[160px]">
+              <Filter className="absolute left-3 w-4 h-4 text-[#A96F3F] pointer-events-none" />
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="w-full bg-[#F8F3EB] border border-[#D9C2A3] text-[#292522] text-sm rounded-lg pl-9 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 appearance-none cursor-pointer hover:border-[#A96F3F] transition-colors"
+              >
+                <option value="all" className="bg-[#F8F3EB] text-[#292522]">
+                  Todas las categorías
                 </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-2.5 w-4 h-4 text-[#59321F]/60 pointer-events-none" />
-          </div>
+                {visibleCategories.map((c) => (
+                  <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2.5 w-4 h-4 text-[#59321F]/60 pointer-events-none" />
+            </div>
           )}
 
           {/* Condición física Filter */}
@@ -667,15 +681,14 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
           {/* Stock Status Filter */}
           <div className="relative flex items-center min-w-[165px]">
             <div
-              className={`w-2.5 h-2.5 rounded-full absolute left-3 pointer-events-none ${
-                statusFilter === "ok"
-                  ? "bg-emerald-600"
-                  : statusFilter === "warning"
+              className={`w-2.5 h-2.5 rounded-full absolute left-3 pointer-events-none ${statusFilter === "ok"
+                ? "bg-emerald-600"
+                : statusFilter === "warning"
                   ? "bg-amber-600"
                   : statusFilter === "danger"
-                  ? "bg-red-600"
-                  : "bg-[#A96F3F]"
-              }`}
+                    ? "bg-red-600"
+                    : "bg-[#A96F3F]"
+                }`}
             />
             <select
               value={statusFilter}
@@ -816,13 +829,12 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span
-                          className={`font-bold ${
-                            item.stock === 0
-                              ? "text-red-600"
-                              : item.stock < 5
+                          className={`font-bold ${item.stock === 0
+                            ? "text-red-600"
+                            : item.stock < 5
                               ? "text-amber-600"
                               : "text-emerald-700"
-                          }`}
+                            }`}
                         >
                           {item.stock}
                         </span>
@@ -934,9 +946,8 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                     )}
 
                     <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 ${
-                        (CONDITION_META[previewItem.condition] || CONDITION_META.bueno).badgeClass
-                      }`}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 ${(CONDITION_META[previewItem.condition] || CONDITION_META.bueno).badgeClass
+                        }`}
                     >
                       <ShieldCheck className="w-3 h-3" />
                       {(CONDITION_META[previewItem.condition] || CONDITION_META.bueno).label}
@@ -991,13 +1002,12 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                   <span className="text-xs text-[#59321F]/70 block mb-1">Disponibles en Almacén</span>
                   <div className="flex items-baseline gap-2">
                     <span
-                      className={`text-2xl font-extrabold ${
-                        previewItem.stock === 0
-                          ? "text-red-600"
-                          : previewItem.stock < 5
+                      className={`text-2xl font-extrabold ${previewItem.stock === 0
+                        ? "text-red-600"
+                        : previewItem.stock < 5
                           ? "text-amber-600"
                           : "text-emerald-700"
-                      }`}
+                        }`}
                     >
                       {previewItem.stock}
                     </span>
@@ -1053,8 +1063,8 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                     {previewItem.stock === 0
                       ? "Sin inventario disponible para entrega"
                       : previewItem.stock < 5
-                      ? "Reabastecimiento urgente recomendado"
-                      : "Nivel óptimo de almacenamiento"}
+                        ? "Reabastecimiento urgente recomendado"
+                        : "Nivel óptimo de almacenamiento"}
                   </span>
                 </div>
               </div>
@@ -1120,8 +1130,8 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                   {editingItem
                     ? `Editar ${singular} / Ajustar Stock`
                     : isTool
-                    ? "Registrar Nueva Herramienta"
-                    : "Registrar Nuevo Producto"}
+                      ? "Registrar Nueva Herramienta"
+                      : "Registrar Nuevo Producto"}
                 </h2>
                 <p className="text-sm text-[#59321F]/70">
                   {isDbConnected
@@ -1206,36 +1216,36 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {formItemType === "product" && (
-                  <div>
-                    <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
-                      Categoría *
-                    </label>
-                    <div className="flex gap-2">
-                      <select
-                        required
-                        value={formCategory}
-                        onChange={(e) => setFormCategory(e.target.value)}
-                        className="flex-1 bg-white border border-[#D9C2A3] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 text-[#292522] appearance-none"
-                      >
-                        <option value="" disabled className="text-[#59321F]/50">
-                          Selecciona...
-                        </option>
-                        {visibleCategories.map((c) => (
-                          <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
-                            {c}
+                    <div>
+                      <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
+                        Categoría *
+                      </label>
+                      <div className="flex gap-2">
+                        <select
+                          required
+                          value={formCategory}
+                          onChange={(e) => setFormCategory(e.target.value)}
+                          className="flex-1 bg-white border border-[#D9C2A3] rounded-lg py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#A96F3F]/40 text-[#292522] appearance-none"
+                        >
+                          <option value="" disabled className="text-[#59321F]/50">
+                            Selecciona...
                           </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => setIsCategoryModalOpen(true)}
-                        className="px-2.5 py-2 bg-[#D9C2A3]/40 text-[#59321F] hover:bg-[#A96F3F] hover:text-[#F8F3EB] border border-[#D9C2A3] rounded-lg transition-colors flex items-center text-sm font-medium cursor-pointer"
-                        title="Nueva categoría"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
+                          {visibleCategories.map((c) => (
+                            <option key={c} value={c} className="bg-[#F8F3EB] text-[#292522]">
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => setIsCategoryModalOpen(true)}
+                          className="px-2.5 py-2 bg-[#D9C2A3]/40 text-[#59321F] hover:bg-[#A96F3F] hover:text-[#F8F3EB] border border-[#D9C2A3] rounded-lg transition-colors flex items-center text-sm font-medium cursor-pointer"
+                          title="Nueva categoría"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
                   )}
                   <div className={formItemType === "product" ? "" : "sm:col-span-2"}>
                     <label className="text-sm font-medium text-[#59321F] mb-1.5 block">
@@ -1348,8 +1358,8 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                     {isSavingItem
                       ? "Guardando..."
                       : editingItem
-                      ? "Guardar Cambios"
-                      : `Guardar ${singular}`}
+                        ? "Guardar Cambios"
+                        : `Guardar ${singular}`}
                   </span>
                 </button>
               </div>
@@ -1432,27 +1442,45 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
                   No hay categorías registradas todavía.
                 </p>
               ) : (
-                categories.map((cat) => (
-                  <div
-                    key={cat}
-                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-[#D9C2A3]"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Tag className="w-3.5 h-3.5 text-[#A96F3F] shrink-0" />
-                      <span className="text-sm font-medium text-[#292522] truncate">{cat}</span>
+                categories.map((cat) => {
+                  const targetKey = normalizeCategoryKey(cat);
+                  const inStockCount = items.filter(
+                    (p) => normalizeCategoryKey(p.cat) === targetKey && p.stock > 0
+                  ).length;
+                  const hasStock = inStockCount > 0;
+
+                  return (
+                    <div
+                      key={cat}
+                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-[#D9C2A3]"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Tag className="w-3.5 h-3.5 text-[#A96F3F] shrink-0" />
+                        <span className="text-sm font-medium text-[#292522] truncate">{cat}</span>
+                        {hasStock && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#D9C2A3]/40 text-[#59321F] border border-[#D9C2A3] shrink-0">
+                            {inStockCount} en existencia
+                          </span>
+                        )}
+                      </div>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          disabled={hasStock}
+                          onClick={() => setCategoryToDelete(cat)}
+                          className="p-1.5 text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 rounded-lg transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-red-50 disabled:hover:text-red-600"
+                          title={
+                            hasStock
+                              ? `No se puede eliminar: hay ${inStockCount} producto(s) en existencia`
+                              : `Eliminar categoría "${cat}"`
+                          }
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
-                    {canDelete && (
-                      <button
-                        type="button"
-                        onClick={() => setCategoryToDelete(cat)}
-                        className="p-1.5 text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 rounded-lg transition-colors cursor-pointer shrink-0"
-                        title={`Eliminar categoría "${cat}"`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
 

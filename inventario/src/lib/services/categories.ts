@@ -183,6 +183,28 @@ export async function createCategory(
 export async function deleteCategory(categoryName: string): Promise<boolean> {
   const supabase = createClient();
 
+  // Verificar si existen productos con stock (> 0) en esta categoría
+  const { data: productsInCat, error: checkError } = await supabase
+    .from('products')
+    .select('id, stock, category_name')
+    .gt('stock', 0);
+
+  if (checkError) {
+    console.error('Error checking products in category:', checkError);
+    throw checkError;
+  }
+
+  const targetKey = normalizeCategoryKey(categoryName);
+  const activeCount = (productsInCat || []).filter(
+    (p) => p.category_name && normalizeCategoryKey(p.category_name) === targetKey
+  ).length;
+
+  if (activeCount > 0) {
+    throw new Error(
+      `No se puede eliminar la categoría "${categoryName}" porque hay ${activeCount} producto(s) en existencia dentro de ella.`
+    );
+  }
+
   const { data: deleted, error } = await supabase
     .from('categories')
     .delete()
