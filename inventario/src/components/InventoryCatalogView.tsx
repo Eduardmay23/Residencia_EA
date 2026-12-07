@@ -388,8 +388,16 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
       setItemImage(null);
       setIsModalOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : `Error al guardar ${singular.toLowerCase()}`;
-      alert("Error: " + msg);
+      const rawMsg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+          ? String((err as { message: unknown }).message)
+          : `Error al guardar ${singular.toLowerCase()}`;
+      const friendlyMsg = rawMsg.includes("products_sku_key")
+        ? 'Ya existe un artículo con ese SKU. Para permitir SKU repetidos (como "SIN CODIGO" o fechas), ejecuta permitir_sku_repetido.sql en Supabase.'
+        : rawMsg;
+      alert("Error: " + friendlyMsg);
     } finally {
       setIsSavingItem(false);
     }
