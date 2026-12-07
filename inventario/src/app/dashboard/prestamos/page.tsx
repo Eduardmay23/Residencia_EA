@@ -484,6 +484,7 @@ export default function Prestamos() {
         <div className="flex gap-3">
           <button
             onClick={() => {
+              setMovementType(activeTab === "consumo" ? "consumo" : "prestamo");
               setFormEvidenceImage(null);
               setIsModalOpen(true);
             }}
@@ -542,33 +543,30 @@ export default function Prestamos() {
             <button
               type="button"
               onClick={() => setLoanStatusFilter("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                loanStatusFilter === "all"
-                  ? "bg-[#59321F] text-[#F8F3EB]"
-                  : "text-[#59321F]/70 hover:text-[#292522]"
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${loanStatusFilter === "all"
+                ? "bg-[#59321F] text-[#F8F3EB]"
+                : "text-[#59321F]/70 hover:text-[#292522]"
+                }`}
             >
               Todos ({loans.length})
             </button>
             <button
               type="button"
               onClick={() => setLoanStatusFilter("active")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                loanStatusFilter === "active"
-                  ? "bg-[#A96F3F] text-[#F8F3EB]"
-                  : "text-[#59321F]/70 hover:text-[#292522]"
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${loanStatusFilter === "active"
+                ? "bg-[#A96F3F] text-[#F8F3EB]"
+                : "text-[#59321F]/70 hover:text-[#292522]"
+                }`}
             >
               En Uso ({activeLoansCount})
             </button>
             <button
               type="button"
               onClick={() => setLoanStatusFilter("returned")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                loanStatusFilter === "returned"
-                  ? "bg-emerald-600 text-white"
-                  : "text-[#59321F]/70 hover:text-[#292522]"
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${loanStatusFilter === "returned"
+                ? "bg-emerald-600 text-white"
+                : "text-[#59321F]/70 hover:text-[#292522]"
+                }`}
             >
               Devueltos ({returnedLoansCount})
             </button>
@@ -585,104 +583,192 @@ export default function Prestamos() {
           </div>
         ) : activeTab === "prestamos" ? (
           <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left min-w-[680px]">
-            <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
-              <tr>
-                <th className="px-6 py-4">Folio</th>
-                <th className="px-6 py-4">Equipo / Artículo</th>
-                <th className="px-6 py-4">Responsable</th>
-                <th className="px-6 py-4">Fechas</th>
-                <th className="px-6 py-4 text-center">Estado</th>
-                <th className="px-6 py-4 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D9C2A3]/50">
-              {filteredLoans.length === 0 ? (
+            <table className="w-full text-sm text-left min-w-[680px]">
+              <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]/70">
-                    {loanStatusFilter === "returned"
-                      ? "No hay devoluciones registradas aún."
-                      : loanStatusFilter === "active"
-                      ? "No hay préstamos activos en este momento."
-                      : "No hay préstamos registrados aún."}
-                  </td>
+                  <th className="px-6 py-4">Folio</th>
+                  <th className="px-6 py-4">Equipo / Artículo</th>
+                  <th className="px-6 py-4">Responsable</th>
+                  <th className="px-6 py-4">Fechas</th>
+                  <th className="px-6 py-4 text-center">Estado</th>
+                  <th className="px-6 py-4 text-right">Acciones</th>
                 </tr>
-              ) : (
-                filteredLoans.map((loan) => (
-                  <tr key={loan.id} className="hover:bg-[#F8F3EB] transition-colors group">
-                    <td className="px-6 py-4 font-mono text-xs text-[#59321F]/70">{loan.id.slice(0, 8)}</td>
-                    <td className="px-6 py-4 font-medium">
-                      <div>
-                        <div className="text-[#292522] font-semibold">
-                          {loan.item}{" "}
-                          <span className="text-xs font-normal text-[#59321F]/70">({loan.quantity || 1} u.)</span>
+              </thead>
+              <tbody className="divide-y divide-[#D9C2A3]/50">
+                {filteredLoans.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]/70">
+                      {loanStatusFilter === "returned"
+                        ? "No hay devoluciones registradas aún."
+                        : loanStatusFilter === "active"
+                          ? "No hay préstamos activos en este momento."
+                          : "No hay préstamos registrados aún."}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredLoans.map((loan) => (
+                    <tr key={loan.id} className="hover:bg-[#F8F3EB] transition-colors group">
+                      <td className="px-6 py-4 font-mono text-xs text-[#59321F]/70">{loan.id.slice(0, 8)}</td>
+                      <td className="px-6 py-4 font-medium">
+                        <div>
+                          <div className="text-[#292522] font-semibold">
+                            {loan.item}{" "}
+                            <span className="text-xs font-normal text-[#59321F]/70">({loan.quantity || 1} u.)</span>
+                          </div>
+                          <div className="text-xs text-[#59321F]/60 font-mono">{loan.sku}</div>
                         </div>
-                        <div className="text-xs text-[#59321F]/60 font-mono">{loan.sku}</div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-[#292522] font-medium">{loan.user}</div>
-                      {loan.deliveredBy && (
-                        <div className="text-xs text-[#59321F]/65">Entregó: {loan.deliveredBy}</div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-xs">
-                      <div className="text-[#59321F]/80">Salida: {loan.date}</div>
-                      {loan.status === "returned" && loan.returnDate && (
-                        <div className="text-emerald-700 font-medium mt-0.5">
-                          Devuelto: {loan.returnDate}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {loan.status === "returned" ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-300">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Devuelto
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-medium border border-amber-300">
-                          En Uso
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
-                        <button
-                          onClick={() =>
-                            handlePrintVoucher(
-                              loan.status === "returned" ? "DEVOLUCIÓN" : "SALIDA",
-                              loan as unknown as Record<string, string | number>
-                            )
-                          }
-                          className="text-[#59321F] hover:text-[#F8F3EB] p-1.5 border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] rounded-lg transition-all cursor-pointer"
-                          title={loan.status === "returned" ? "Imprimir Vale de Devolución" : "Imprimir Vale de Salida"}
-                        >
-                          <Printer className="w-4 h-4" />
-                        </button>
-                        {loan.status === "active" ? (
-                          <button
-                            onClick={() => openReturnModal(loan)}
-                            className="text-emerald-800 hover:text-white font-medium text-xs border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 px-3 py-1.5 rounded-lg transition-all cursor-pointer"
-                          >
-                            Registrar Devolución
-                          </button>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-[#292522] font-medium">{loan.user}</div>
+                        {loan.deliveredBy && (
+                          <div className="text-xs text-[#59321F]/65">Entregó: {loan.deliveredBy}</div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-xs">
+                        <div className="text-[#59321F]/80">Salida: {loan.date}</div>
+                        {loan.status === "returned" && loan.returnDate && (
+                          <div className="text-emerald-700 font-medium mt-0.5">
+                            Devuelto: {loan.returnDate}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {loan.status === "returned" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-300">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Devuelto
+                          </span>
                         ) : (
-                          loan.returnImageData && (
+                          <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-medium border border-amber-300">
+                            En Uso
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            onClick={() =>
+                              handlePrintVoucher(
+                                loan.status === "returned" ? "DEVOLUCIÓN" : "SALIDA",
+                                loan as unknown as Record<string, string | number>
+                              )
+                            }
+                            className="text-[#59321F] hover:text-[#F8F3EB] p-1.5 border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] rounded-lg transition-all cursor-pointer"
+                            title={loan.status === "returned" ? "Imprimir Vale de Devolución" : "Imprimir Vale de Salida"}
+                          >
+                            <Printer className="w-4 h-4" />
+                          </button>
+                          {loan.status === "active" ? (
+                            <button
+                              onClick={() => openReturnModal(loan)}
+                              className="text-emerald-800 hover:text-white font-medium text-xs border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                            >
+                              Registrar Devolución
+                            </button>
+                          ) : (
+                            loan.returnImageData && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEvidencePreview({
+                                    title: "Evidencia de Devolución",
+                                    subtitle: `Folio ${loan.id.slice(0, 8)}`,
+                                    item: loan.item,
+                                    sku: loan.sku,
+                                    qty: loan.quantity || 1,
+                                    user: loan.user,
+                                    deliveredBy: loan.deliveredBy,
+                                    dateLabel: "Fecha de devolución",
+                                    dateValue: loan.returnDate || loan.date,
+                                    imageData: loan.returnImageData,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 text-[#59321F] hover:text-[#F8F3EB] font-medium text-xs border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                Ver evidencia
+                              </button>
+                            )
+                          )}
+                          {canDelete && (
+                            <button
+                              onClick={() => setDeleteTarget({ kind: "loan", data: loan })}
+                              className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all cursor-pointer"
+                              title="Eliminar préstamo"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left min-w-[680px]">
+              <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
+                <tr>
+                  <th className="px-6 py-4">ID Consumo</th>
+                  <th className="px-6 py-4">Suministro</th>
+                  <th className="px-6 py-4">Departamento/Usuario</th>
+                  <th className="px-6 py-4 text-center">Cantidad</th>
+                  <th className="px-6 py-4">Fecha / Motivo</th>
+                  <th className="px-6 py-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#D9C2A3]/50">
+                {filteredConsumption.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]/70">
+                      No se encontraron registros de consumo.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredConsumption.map((cons) => (
+                    <tr key={cons.id} className="hover:bg-[#F8F3EB] transition-colors group">
+                      <td className="px-6 py-4 font-mono text-xs text-[#59321F]/70">{cons.id.slice(0, 8)}</td>
+                      <td className="px-6 py-4 font-medium flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
+                          <PackageMinus className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-[#292522] font-semibold">{cons.item}</div>
+                          <div className="text-xs text-[#59321F]/60 font-mono">{cons.sku}</div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-[#292522] font-medium">{cons.user}</div>
+                        {cons.dispatchedBy && (
+                          <div className="text-xs text-[#59321F]/65">Entregó: {cons.dispatchedBy}</div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-center font-bold text-rose-700">-{cons.qty}</td>
+                      <td className="px-6 py-4">
+                        <div className="text-[#292522]">{cons.date}</div>
+                        <div className="text-xs text-[#59321F]/70 mt-0.5">{cons.reason}</div>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          {cons.evidenceImageData && (
                             <button
                               type="button"
                               onClick={() =>
                                 setEvidencePreview({
-                                  title: "Evidencia de Devolución",
-                                  subtitle: `Folio ${loan.id.slice(0, 8)}`,
-                                  item: loan.item,
-                                  sku: loan.sku,
-                                  qty: loan.quantity || 1,
-                                  user: loan.user,
-                                  deliveredBy: loan.deliveredBy,
-                                  dateLabel: "Fecha de devolución",
-                                  dateValue: loan.returnDate || loan.date,
-                                  imageData: loan.returnImageData,
+                                  title: "Evidencia de Consumo",
+                                  subtitle: `Registro ${cons.id.slice(0, 8)}`,
+                                  item: cons.item,
+                                  sku: cons.sku,
+                                  qty: cons.qty,
+                                  user: cons.user,
+                                  deliveredBy: cons.dispatchedBy,
+                                  dateLabel: "Fecha de entrega",
+                                  dateValue: cons.date,
+                                  notes: cons.reason,
+                                  imageData: cons.evidenceImageData,
                                 })
                               }
                               className="inline-flex items-center gap-1.5 text-[#59321F] hover:text-[#F8F3EB] font-medium text-xs border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
@@ -690,123 +776,35 @@ export default function Prestamos() {
                               <Eye className="w-3.5 h-3.5" />
                               Ver evidencia
                             </button>
-                          )
-                        )}
-                        {canDelete && (
+                          )}
                           <button
-                            onClick={() => setDeleteTarget({ kind: "loan", data: loan })}
-                            className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all cursor-pointer"
-                            title="Eliminar préstamo"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left min-w-[680px]">
-            <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
-              <tr>
-                <th className="px-6 py-4">ID Consumo</th>
-                <th className="px-6 py-4">Suministro</th>
-                <th className="px-6 py-4">Departamento/Usuario</th>
-                <th className="px-6 py-4 text-center">Cantidad</th>
-                <th className="px-6 py-4">Fecha / Motivo</th>
-                <th className="px-6 py-4 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D9C2A3]/50">
-              {filteredConsumption.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#59321F]/70">
-                    No se encontraron registros de consumo.
-                  </td>
-                </tr>
-              ) : (
-                filteredConsumption.map((cons) => (
-                  <tr key={cons.id} className="hover:bg-[#F8F3EB] transition-colors group">
-                    <td className="px-6 py-4 font-mono text-xs text-[#59321F]/70">{cons.id.slice(0, 8)}</td>
-                    <td className="px-6 py-4 font-medium flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
-                        <PackageMinus className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-[#292522] font-semibold">{cons.item}</div>
-                        <div className="text-xs text-[#59321F]/60 font-mono">{cons.sku}</div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-[#292522] font-medium">{cons.user}</div>
-                      {cons.dispatchedBy && (
-                        <div className="text-xs text-[#59321F]/65">Entregó: {cons.dispatchedBy}</div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center font-bold text-rose-700">-{cons.qty}</td>
-                    <td className="px-6 py-4">
-                      <div className="text-[#292522]">{cons.date}</div>
-                      <div className="text-xs text-[#59321F]/70 mt-0.5">{cons.reason}</div>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        {cons.evidenceImageData && (
-                          <button
-                            type="button"
                             onClick={() =>
-                              setEvidencePreview({
-                                title: "Evidencia de Consumo",
-                                subtitle: `Registro ${cons.id.slice(0, 8)}`,
-                                item: cons.item,
-                                sku: cons.sku,
-                                qty: cons.qty,
-                                user: cons.user,
-                                deliveredBy: cons.dispatchedBy,
-                                dateLabel: "Fecha de entrega",
-                                dateValue: cons.date,
-                                notes: cons.reason,
-                                imageData: cons.evidenceImageData,
-                              })
+                              handlePrintVoucher(
+                                "CONSUMO INTERNO",
+                                cons as unknown as Record<string, string | number>
+                              )
                             }
-                            className="inline-flex items-center gap-1.5 text-[#59321F] hover:text-[#F8F3EB] font-medium text-xs border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                            className="text-[#59321F] hover:text-[#F8F3EB] font-medium p-1.5 border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] rounded-lg transition-all inline-flex items-center cursor-pointer"
+                            title="Imprimir Vale de Consumo"
                           >
-                            <Eye className="w-3.5 h-3.5" />
-                            Ver evidencia
+                            <Printer className="w-4 h-4" />
                           </button>
-                        )}
-                        <button
-                          onClick={() =>
-                            handlePrintVoucher(
-                              "CONSUMO INTERNO",
-                              cons as unknown as Record<string, string | number>
-                            )
-                          }
-                          className="text-[#59321F] hover:text-[#F8F3EB] font-medium p-1.5 border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] rounded-lg transition-all inline-flex items-center cursor-pointer"
-                          title="Imprimir Vale de Consumo"
-                        >
-                          <Printer className="w-4 h-4" />
-                        </button>
-                        {canDelete && (
-                          <button
-                            onClick={() => setDeleteTarget({ kind: "consumption", data: cons })}
-                            className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all inline-flex items-center cursor-pointer"
-                            title="Eliminar consumo"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                          {canDelete && (
+                            <button
+                              onClick={() => setDeleteTarget({ kind: "consumption", data: cons })}
+                              className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all inline-flex items-center cursor-pointer"
+                              title="Eliminar consumo"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -835,13 +833,13 @@ export default function Prestamos() {
       {/* Modal de Salida */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#292522]/60 backdrop-blur-sm">
-          <div className="bg-[#F8F3EB] border border-[#D9C2A3] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-[#292522]">
-            <div className="p-6 border-b border-[#D9C2A3] bg-white/60">
+          <div className="bg-[#F8F3EB] border border-[#D9C2A3] rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-[#292522]">
+            <div className="p-6 border-b border-[#D9C2A3] bg-white/60 shrink-0">
               <h2 className="text-xl font-bold text-[#292522]">Registrar Nueva Salida</h2>
               <p className="text-sm text-[#59321F]/70">Selecciona el tipo de movimiento de inventario.</p>
             </div>
-            <form onSubmit={handleCreateMovement}>
-              <div className="p-6 space-y-4">
+            <form onSubmit={handleCreateMovement} className="flex flex-col flex-1 overflow-hidden">
+              <div className="p-6 space-y-4 overflow-y-auto flex-1">
                 <div>
                   <label className="text-sm font-medium text-[#59321F] mb-1.5 block">Tipo de Salida</label>
                   <select
