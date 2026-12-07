@@ -8,7 +8,6 @@ import {
   getConsumptions,
   createLoan,
   createConsumption,
-  updateConsumptionEvidence,
   returnLoan,
   deleteLoan,
   deleteConsumption,
@@ -100,11 +99,6 @@ export default function Prestamos() {
   const [returnTarget, setReturnTarget] = useState<DbLoanItem | null>(null);
   const [returnEvidenceImage, setReturnEvidenceImage] = useState<string | null>(null);
   const [isReturning, setIsReturning] = useState(false);
-
-  // Consumption evidence modal states
-  const [consumptionEvidenceTarget, setConsumptionEvidenceTarget] = useState<DbConsumptionItem | null>(null);
-  const [consumptionEvidenceImage, setConsumptionEvidenceImage] = useState<string | null>(null);
-  const [isSavingConsumptionEvidence, setIsSavingConsumptionEvidence] = useState(false);
 
   // Evidence preview modal
   const [evidencePreview, setEvidencePreview] = useState<EvidencePreview | null>(null);
@@ -253,6 +247,10 @@ export default function Prestamos() {
 
   const handleConfirmReturn = async (printAfter: boolean) => {
     if (!returnTarget) return;
+    if (!returnEvidenceImage) {
+      alert("Por favor adjunta una foto de evidencia para registrar la devolución.");
+      return;
+    }
     setIsReturning(true);
     try {
       let returnedDate = new Date().toLocaleDateString();
@@ -398,7 +396,6 @@ export default function Prestamos() {
               date: new Date().toLocaleDateString(),
               qty: qty,
               reason: formReason.trim() || "Consumo regular",
-              evidenceImageData: null,
               type: "Consumo Local",
             },
             ...prev,
@@ -414,7 +411,6 @@ export default function Prestamos() {
               date: new Date().toLocaleDateString(),
               qty: qty,
               reason: formReason.trim() || "Consumo regular",
-              evidenceImageData: null,
               type: "Consumo Local",
             },
             ...prev,
@@ -450,39 +446,6 @@ export default function Prestamos() {
       l.sku.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesStatus && matchesSearch;
   });
-
-  const openConsumptionEvidenceModal = (cons: DbConsumptionItem) => {
-    setConsumptionEvidenceTarget(cons);
-    setConsumptionEvidenceImage(cons.evidenceImageData || null);
-  };
-
-  const handleSaveConsumptionEvidence = async () => {
-    if (!consumptionEvidenceTarget || !consumptionEvidenceImage) return;
-    setIsSavingConsumptionEvidence(true);
-    try {
-      if (isDbConnected) {
-        await updateConsumptionEvidence(
-          consumptionEvidenceTarget.id,
-          consumptionEvidenceImage,
-          actorName
-        );
-      }
-      setConsumptions((prev) =>
-        prev.map((c) =>
-          c.id === consumptionEvidenceTarget.id
-            ? { ...c, evidenceImageData: consumptionEvidenceImage }
-            : c
-        )
-      );
-      setConsumptionEvidenceTarget(null);
-      setConsumptionEvidenceImage(null);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "No se pudo guardar la evidencia";
-      alert("Error: " + msg);
-    } finally {
-      setIsSavingConsumptionEvidence(false);
-    }
-  };
 
   const filteredConsumption = consumptions.filter(
     (c) =>
@@ -788,39 +751,6 @@ export default function Prestamos() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="inline-flex items-center gap-2">
-                          {cons.evidenceImageData ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setEvidencePreview({
-                                  title: "Evidencia de Consumo",
-                                  subtitle: `Registro ${cons.id.slice(0, 8)}`,
-                                  item: cons.item,
-                                  sku: cons.sku,
-                                  qty: cons.qty,
-                                  user: cons.user,
-                                  deliveredBy: cons.dispatchedBy,
-                                  dateLabel: "Fecha de entrega",
-                                  dateValue: cons.date,
-                                  notes: cons.reason,
-                                  imageData: cons.evidenceImageData,
-                                })
-                              }
-                              className="inline-flex items-center gap-1.5 text-[#59321F] hover:text-[#F8F3EB] font-medium text-xs border border-[#D9C2A3] bg-[#F8F3EB] hover:bg-[#59321F] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              Ver evidencia
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => openConsumptionEvidenceModal(cons)}
-                              className="inline-flex items-center gap-1.5 text-emerald-800 hover:text-white font-medium text-xs border border-emerald-300 bg-emerald-50 hover:bg-emerald-700 px-3 py-1.5 rounded-lg transition-all cursor-pointer"
-                            >
-                              <Camera className="w-3.5 h-3.5" />
-                              Subir evidencia
-                            </button>
-                          )}
                           <button
                             onClick={() =>
                               handlePrintVoucher(
@@ -989,7 +919,7 @@ export default function Prestamos() {
           </div>
         </div>
       )}
-      {/* Modal de Registrar Devolución (con evidencia opcional) */}
+      {/* Modal de Registrar Devolución (evidencia obligatoria) */}
       {returnTarget && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#292522]/60 backdrop-blur-sm"
@@ -1035,7 +965,7 @@ export default function Prestamos() {
 
               <div>
                 <label className="text-sm font-medium text-[#59321F] mb-2 block">
-                  Foto de evidencia (Opcional)
+                  Foto de evidencia *
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
                   {returnEvidenceImage ? (
@@ -1084,7 +1014,7 @@ export default function Prestamos() {
                       </label>
                     </div>
                     <p className="text-[11px] text-[#59321F]/65">
-                      Puedes confirmar la devolución con o sin foto.
+                      Es obligatorio adjuntar una foto de evidencia para confirmar la devolución.
                     </p>
                   </div>
                 </div>
@@ -1102,141 +1032,21 @@ export default function Prestamos() {
               </button>
               <button
                 type="button"
-                disabled={isReturning}
+                disabled={isReturning || !returnEvidenceImage}
                 onClick={() => handleConfirmReturn(false)}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isReturning && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Confirmar Devolución</span>
               </button>
               <button
                 type="button"
-                disabled={isReturning}
+                disabled={isReturning || !returnEvidenceImage}
                 onClick={() => handleConfirmReturn(true)}
-                className="px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Printer className="w-4 h-4" />
                 <span>Devolver e Imprimir</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal para Subir Evidencia de Consumo (después de registrar la salida) */}
-      {consumptionEvidenceTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#292522]/60 backdrop-blur-sm"
-          onClick={() => !isSavingConsumptionEvidence && setConsumptionEvidenceTarget(null)}
-        >
-          <div
-            className="bg-[#F8F3EB] border border-[#D9C2A3] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-[#292522]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-6 border-b border-[#D9C2A3] bg-white/60 flex justify-between items-start">
-              <div>
-                <h2 className="text-xl font-bold text-[#292522]">Subir Evidencia de Consumo</h2>
-                <p className="text-xs text-[#59321F]/70 mt-0.5">
-                  Adjunta una foto como respaldo de este consumo.
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isSavingConsumptionEvidence}
-                onClick={() => setConsumptionEvidenceTarget(null)}
-                className="p-1.5 rounded-lg text-[#59321F]/60 hover:text-[#292522] hover:bg-[#D9C2A3]/40 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4">
-              <div className="p-4 rounded-xl bg-white border border-[#D9C2A3] space-y-1.5 text-sm">
-                <div className="font-bold text-[#292522] text-base">{consumptionEvidenceTarget.item}</div>
-                <div className="text-xs font-mono text-[#59321F]/70">SKU: {consumptionEvidenceTarget.sku}</div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#59321F]/80 pt-1">
-                  <span>
-                    Cantidad: <strong className="text-[#292522]">-{consumptionEvidenceTarget.qty} u.</strong>
-                  </span>
-                  <span>
-                    Responsable: <strong className="text-[#292522]">{consumptionEvidenceTarget.user}</strong>
-                  </span>
-                  <span>
-                    Fecha: <strong className="text-[#292522]">{consumptionEvidenceTarget.date}</strong>
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-[#59321F] mb-2 block">
-                  Foto de evidencia
-                </label>
-                <div className="flex flex-wrap items-center gap-3">
-                  {consumptionEvidenceImage ? (
-                    <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#D9C2A3] shrink-0">
-                      <img
-                        src={consumptionEvidenceImage}
-                        alt="Evidencia de consumo"
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setConsumptionEvidenceImage(null)}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-xs cursor-pointer"
-                        title="Quitar foto"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="w-20 h-20 rounded-xl bg-white border border-dashed border-[#D9C2A3] flex items-center justify-center text-[#A96F3F] shrink-0">
-                      <ImageIcon className="w-7 h-7" />
-                    </div>
-                  )}
-                  <div className="flex flex-wrap gap-2">
-                    <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-xs font-medium cursor-pointer transition-colors">
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>Cámara</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={(e) => handleEvidenceFileChange(e, setConsumptionEvidenceImage)}
-                        className="hidden"
-                      />
-                    </label>
-                    <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-[#292522] rounded-lg text-xs font-medium cursor-pointer transition-colors">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Subir foto</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleEvidenceFileChange(e, setConsumptionEvidenceImage)}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 border-t border-[#D9C2A3] bg-white/50 flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={isSavingConsumptionEvidence}
-                onClick={() => setConsumptionEvidenceTarget(null)}
-                className="px-3.5 py-2 text-sm font-medium text-[#59321F] hover:text-[#292522] transition-colors cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={isSavingConsumptionEvidence || !consumptionEvidenceImage}
-                onClick={handleSaveConsumptionEvidence}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isSavingConsumptionEvidence && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>Guardar Evidencia</span>
               </button>
             </div>
           </div>
