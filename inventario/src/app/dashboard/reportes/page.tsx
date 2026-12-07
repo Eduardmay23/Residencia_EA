@@ -16,7 +16,6 @@ import {
   User,
   Wrench,
 } from "lucide-react";
-import Link from "next/link";
 import {
   getAvailableMonths,
   getMonthlyCategoryReport,
@@ -128,8 +127,8 @@ export default function Reportes() {
       selectedScope === "product"
         ? "Solo Productos"
         : selectedScope === "tool"
-        ? "Solo Herramientas"
-        : "General (Productos y Herramientas)";
+          ? "Solo Herramientas"
+          : "General (Productos y Herramientas)";
 
     const categoryTitle =
       selectedCategory === "all"
@@ -184,9 +183,8 @@ export default function Reportes() {
           </div>
 
           <!-- Desglose según filtro -->
-          ${
-            selectedCategory === "all"
-              ? `
+          ${selectedCategory === "all"
+        ? `
             <h2 class="text-lg font-bold mb-3 border-b pb-2">1. Resumen Consolidado por Categorías</h2>
             <table class="w-full text-sm text-left border border-zinc-200 mb-8">
               <thead class="bg-zinc-100 text-zinc-700 text-xs font-bold uppercase">
@@ -200,8 +198,8 @@ export default function Reportes() {
               </thead>
               <tbody>
                 ${reportData.categoriesSummary
-                  .map(
-                    (c) => `
+          .map(
+            (c) => `
                   <tr class="border-b border-zinc-100">
                     <td class="p-3 font-semibold">${c.name}</td>
                     <td class="p-3 text-center">${c.productsCount}</td>
@@ -210,12 +208,12 @@ export default function Reportes() {
                     <td class="p-3 text-right font-medium">${c.percentage}%</td>
                   </tr>
                 `
-                  )
-                  .join("")}
+          )
+          .join("")}
               </tbody>
             </table>
           `
-              : `
+        : `
             <h2 class="text-lg font-bold mb-3 border-b pb-2">1. Detalle de ${activeScopeMeta.title} en la Categoría: ${selectedCategory}</h2>
             <table class="w-full text-sm text-left border border-zinc-200 mb-8">
               <thead class="bg-zinc-100 text-zinc-700 text-xs font-bold uppercase">
@@ -230,8 +228,8 @@ export default function Reportes() {
               </thead>
               <tbody>
                 ${reportData.products
-                  .map(
-                    (p) => `
+          .map(
+            (p) => `
                   <tr class="border-b border-zinc-100">
                     <td class="p-3 font-semibold">${p.name}</td>
                     <td class="p-3 font-mono text-zinc-600">${p.sku}</td>
@@ -241,12 +239,12 @@ export default function Reportes() {
                     <td class="p-3 text-center text-amber-600">${p.consumptionInMonth}</td>
                   </tr>
                 `
-                  )
-                  .join("")}
+          )
+          .join("")}
               </tbody>
             </table>
           `
-          }
+      }
 
           <!-- Registro de Movimientos del Período -->
           <h2 class="text-lg font-bold mb-3 border-b pb-2">2. Bitácora de Movimientos del Período</h2>
@@ -263,35 +261,33 @@ export default function Reportes() {
               </tr>
             </thead>
             <tbody>
-              ${
-                reportData.movements.length === 0
-                  ? `
+              ${reportData.movements.length === 0
+        ? `
                 <tr>
                   <td colspan="7" class="p-4 text-center text-zinc-400">No se registraron movimientos en este período.</td>
                 </tr>
               `
-                  : reportData.movements
-                      .map(
-                        (m) => `
+        : reportData.movements
+          .map(
+            (m) => `
                 <tr class="border-b border-zinc-100">
                   <td class="p-3 text-zinc-600">${m.date}</td>
                   <td class="p-3 font-semibold">${m.productName} <span class="text-xs text-zinc-500">(${m.sku})</span></td>
                   <td class="p-3">${m.category}</td>
-                  <td class="p-3 uppercase text-xs font-bold ${
-                    m.type === "loan"
-                      ? "text-purple-600"
-                      : m.type === "consumption"
-                      ? "text-rose-600"
-                      : "text-emerald-600"
-                  }">${m.type === "loan" ? "Préstamo" : m.type === "consumption" ? "Consumo" : "Ingreso"}</td>
+                  <td class="p-3 uppercase text-xs font-bold ${m.type === "loan"
+                ? "text-purple-600"
+                : m.type === "consumption"
+                  ? "text-rose-600"
+                  : "text-emerald-600"
+              }">${m.type === "loan" ? "Préstamo" : m.type === "consumption" ? "Consumo" : "Ingreso"}</td>
                   <td class="p-3 text-center font-bold">${m.quantity}</td>
                   <td class="p-3 font-medium">${m.user}</td>
                   <td class="p-3 text-xs text-zinc-600">${m.reason}</td>
                 </tr>
               `
-                      )
-                      .join("")
-              }
+          )
+          .join("")
+      }
             </tbody>
           </table>
 
@@ -333,27 +329,19 @@ export default function Reportes() {
     monthOptions.find((m) => m.key === selectedMonthKey) || monthOptions[0];
 
   return (
-    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+    <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
+      <div className="max-w-7xl mx-auto">
       {/* Encabezado */}
-      <header className="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4 mb-6 md:mb-8">
+      <header className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 border-b border-[#D9C2A3] pb-4 mb-5">
         <div>
-          <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
-            <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span className="text-[#292522] font-medium">Reportes Mensuales y Análisis</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Reportes por Mes y Categoría</h1>
-          </div>
-          <p className="text-[#59321F]/80 mt-1">
-            Consulta el histórico de existencias de cualquier mes y filtra por categoría específica o consolidado general.
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#292522]">Reportes por Mes y Categoría</h1>
+          <p className="text-xs sm:text-sm text-[#59321F]/70 mt-0.5">
+            Histórico de existencias, movimientos y auditoría del sistema.
           </p>
         </div>
 
         {/* Filtros de Selección y Botón Exportar */}
-        <div className="flex flex-wrap items-center gap-3 bg-white/90 border border-[#D9C2A3] p-2 rounded-2xl shadow-sm">
+        <div className="flex flex-wrap items-center gap-2 bg-white border border-[#D9C2A3] p-1.5 rounded-lg">
           {/* Selector de Mes */}
           <div className="flex items-center gap-2 px-3 py-1.5 bg-[#F8F3EB] border border-[#D9C2A3] rounded-xl">
             <Calendar className="w-4 h-4 text-[#A96F3F]" />
@@ -402,14 +390,14 @@ export default function Reportes() {
       </header>
 
       {/* Selector de Apartado: Productos / Herramientas / General */}
-      <div className="flex flex-wrap items-center gap-2 mb-6">
-        <div className="inline-flex flex-wrap p-1.5 rounded-2xl bg-white/95 border border-[#D9C2A3] shadow-sm gap-1">
+      <div className="flex flex-wrap items-center gap-2 mb-5">
+        <div className="inline-flex flex-wrap p-1 rounded-lg bg-white border border-[#D9C2A3] gap-1">
           <button
             type="button"
             onClick={() => handleScopeChange("product")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               selectedScope === "product"
-                ? "bg-[#59321F] text-[#F8F3EB] shadow-sm"
+                ? "bg-[#59321F] text-[#F8F3EB]"
                 : "text-[#59321F]/80 hover:bg-[#F8F3EB] hover:text-[#292522]"
             }`}
           >
@@ -419,9 +407,9 @@ export default function Reportes() {
           <button
             type="button"
             onClick={() => handleScopeChange("tool")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               selectedScope === "tool"
-                ? "bg-[#59321F] text-[#F8F3EB] shadow-sm"
+                ? "bg-[#59321F] text-[#F8F3EB]"
                 : "text-[#59321F]/80 hover:bg-[#F8F3EB] hover:text-[#292522]"
             }`}
           >
@@ -431,9 +419,9 @@ export default function Reportes() {
           <button
             type="button"
             onClick={() => handleScopeChange("all")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
               selectedScope === "all"
-                ? "bg-[#A96F3F] text-[#F8F3EB] shadow-sm"
+                ? "bg-[#A96F3F] text-[#F8F3EB]"
                 : "text-[#59321F]/80 hover:bg-[#F8F3EB] hover:text-[#292522]"
             }`}
           >
@@ -444,13 +432,13 @@ export default function Reportes() {
       </div>
 
       {/* Banner Informativo del Período y Categoría Seleccionada */}
-      <div className="bg-gradient-to-r from-[#D9C2A3]/45 via-[#F8F3EB] to-white border border-[#D9C2A3] rounded-2xl p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+      <div className="bg-white border border-[#D9C2A3] rounded-lg px-5 py-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A96F3F] mb-1">
-            <CheckCircle2 className="w-4 h-4" />
-            Análisis Retrospectivo y Comparativo · {activeScopeMeta.title}
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#A96F3F] mb-0.5">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            {activeScopeMeta.title} · {currentMonthOption.label}
           </div>
-          <h2 className="text-2xl font-bold text-[#292522]">
+          <h2 className="text-lg sm:text-xl font-bold text-[#292522]">
             {selectedCategory === "all" ? (
               <span>Reporte de {activeScopeMeta.title}: Todas las Categorías</span>
             ) : (
@@ -459,15 +447,12 @@ export default function Reportes() {
               </span>
             )}
           </h2>
-          <p className="text-[#59321F]/80 text-sm mt-0.5">
-            Período seleccionado: <strong className="text-[#292522]">{currentMonthOption.label}</strong>
-          </p>
         </div>
 
         {selectedCategory !== "all" && (
           <button
             onClick={() => setSelectedCategory("all")}
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-xs font-medium text-[#59321F] transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-[#F8F3EB] hover:bg-[#D9C2A3]/30 border border-[#D9C2A3] text-xs font-medium text-[#59321F] transition-colors cursor-pointer"
           >
             Restablecer a Todas las Categorías
           </button>
@@ -477,44 +462,40 @@ export default function Reportes() {
       {/* Contenido Principal según Filtro */}
       {selectedCategory === "all" ? (
         /* VISTA GENERAL: Consolidado de Todas las Categorías */
-        <div className="mb-8">
+        <div className="mb-6">
           {/* Gráfico de Distribución de Stock / Salidas por Categoría */}
-          <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl p-6 flex flex-col shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
-                  <BarChart3 className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-[#292522]">Distribución por Categorías</h2>
-                  <p className="text-sm text-[#59321F]/70">
-                    {distributionMode === "stock"
-                      ? `Proporción de existencias en almacén · ${currentMonthOption.label}`
-                      : `Proporción de salidas (préstamos + consumo) · ${currentMonthOption.label}`}
-                  </p>
-                </div>
+          <div className="bg-white border border-[#D9C2A3] rounded-lg p-5 flex flex-col">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div>
+                <h2 className="text-base font-bold text-[#292522] flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-[#A96F3F]" />
+                  Distribución por Categorías
+                </h2>
+                <p className="text-xs text-[#59321F]/70 mt-0.5">
+                  {distributionMode === "stock"
+                    ? `Proporción de existencias en almacén · ${currentMonthOption.label}`
+                    : `Proporción de salidas (préstamos + consumo) · ${currentMonthOption.label}`}
+                </p>
               </div>
 
               <div className="inline-flex p-1 rounded-xl bg-[#F8F3EB] border border-[#D9C2A3] self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => setDistributionMode("stock")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    distributionMode === "stock"
-                      ? "bg-[#59321F] text-[#F8F3EB]"
-                      : "text-[#59321F]/70 hover:text-[#292522]"
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${distributionMode === "stock"
+                    ? "bg-[#59321F] text-[#F8F3EB]"
+                    : "text-[#59321F]/70 hover:text-[#292522]"
+                    }`}
                 >
                   % de Stock
                 </button>
                 <button
                   type="button"
                   onClick={() => setDistributionMode("exits")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    distributionMode === "exits"
-                      ? "bg-[#A96F3F] text-[#F8F3EB]"
-                      : "text-[#59321F]/70 hover:text-[#292522]"
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${distributionMode === "exits"
+                    ? "bg-[#A96F3F] text-[#F8F3EB]"
+                    : "text-[#59321F]/70 hover:text-[#292522]"
+                    }`}
                 >
                   % de Salidas
                 </button>
@@ -573,9 +554,8 @@ export default function Reportes() {
                       </div>
                       <div className="w-full bg-[#D9C2A3]/40 rounded-full h-2.5 overflow-hidden">
                         <div
-                          className={`h-full ${
-                            distributionMode === "exits" ? "bg-[#A96F3F]" : "bg-[#59321F]"
-                          } rounded-full transition-all duration-700`}
+                          className={`h-full ${distributionMode === "exits" ? "bg-[#A96F3F]" : "bg-[#59321F]"
+                            } rounded-full transition-all duration-700`}
                           style={{ width: `${pct === 0 ? 0 : Math.max(2, pct)}%` }}
                         ></div>
                       </div>
@@ -659,65 +639,63 @@ export default function Reportes() {
                   reportData?.products.map((prod) => {
                     const cond = getConditionStyle(prod.condition);
                     return (
-                    <tr key={prod.id} className="hover:bg-[#F8F3EB] transition-colors">
-                      <td className="px-6 py-4 font-medium flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[#F8F3EB] border border-[#D9C2A3] flex items-center justify-center overflow-hidden shrink-0">
-                          {prod.image_url ? (
-                            <img
-                              src={prod.image_url}
-                              alt={prod.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : prod.itemType === "tool" ? (
-                            <Wrench className="w-5 h-5 text-[#A96F3F]" />
-                          ) : (
-                            <Package2 className="w-5 h-5 text-[#A96F3F]" />
-                          )}
-                        </div>
-                        <span className="text-[#292522] font-semibold">{prod.name}</span>
-                      </td>
-                      <td className="px-6 py-4 font-mono text-[#59321F]/75 text-xs">{prod.sku}</td>
-                      {selectedScope !== "product" && (
-                        <td className="px-6 py-4 text-center">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${cond.cls}`}>
-                            {cond.label}
-                          </span>
+                      <tr key={prod.id} className="hover:bg-[#F8F3EB] transition-colors">
+                        <td className="px-6 py-4 font-medium flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-lg bg-[#F8F3EB] border border-[#D9C2A3] flex items-center justify-center overflow-hidden shrink-0">
+                            {prod.image_url ? (
+                              <img
+                                src={prod.image_url}
+                                alt={prod.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : prod.itemType === "tool" ? (
+                              <Wrench className="w-5 h-5 text-[#A96F3F]" />
+                            ) : (
+                              <Package2 className="w-5 h-5 text-[#A96F3F]" />
+                            )}
+                          </div>
+                          <span className="text-[#292522] font-semibold">{prod.name}</span>
                         </td>
-                      )}
-                      <td className="px-6 py-4 text-center">
-                        <span
-                          className={`font-bold text-base ${
-                            prod.stock === 0
+                        <td className="px-6 py-4 font-mono text-[#59321F]/75 text-xs">{prod.sku}</td>
+                        {selectedScope !== "product" && (
+                          <td className="px-6 py-4 text-center">
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${cond.cls}`}>
+                              {cond.label}
+                            </span>
+                          </td>
+                        )}
+                        <td className="px-6 py-4 text-center">
+                          <span
+                            className={`font-bold text-base ${prod.stock === 0
                               ? "text-red-600"
                               : prod.stock < 5
-                              ? "text-amber-600"
-                              : "text-emerald-700"
-                          }`}
-                        >
-                          {prod.stock}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-center font-semibold text-[#59321F]">
-                        {prod.loansInMonth}
-                      </td>
-                      <td className="px-6 py-4 text-center font-semibold text-[#A96F3F]">
-                        {prod.consumptionInMonth}
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
-                            prod.stock === 0
+                                ? "text-amber-600"
+                                : "text-emerald-700"
+                              }`}
+                          >
+                            {prod.stock}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-center font-semibold text-[#59321F]">
+                          {prod.loansInMonth}
+                        </td>
+                        <td className="px-6 py-4 text-center font-semibold text-[#A96F3F]">
+                          {prod.consumptionInMonth}
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium border ${prod.stock === 0
                               ? "bg-red-50 text-red-700 border-red-200"
                               : prod.stock < 5
-                              ? "bg-amber-50 text-amber-800 border-amber-200"
-                              : "bg-emerald-50 text-emerald-800 border-emerald-200"
-                          }`}
-                        >
-                          {prod.stock === 0 ? "Sin existencias" : prod.stock < 5 ? "Stock bajo" : "Disponible"}
-                        </span>
-                      </td>
-                    </tr>
-                  );
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                              }`}
+                          >
+                            {prod.stock === 0 ? "Sin existencias" : prod.stock < 5 ? "Stock bajo" : "Disponible"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
                   })
                 )}
               </tbody>
@@ -727,102 +705,99 @@ export default function Reportes() {
       )}
 
       {/* Bitácora de Movimientos del Período */}
-      <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
-        <div className="p-6 border-b border-[#D9C2A3] flex items-center justify-between bg-[#F8F3EB]/60">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#D9C2A3]/40 border border-[#D9C2A3] flex items-center justify-center text-[#59321F]">
-              <Activity className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-[#292522]">Movimientos Registrados en {currentMonthOption.label}</h2>
-              <p className="text-sm text-[#59321F]/70">
-                Historial de préstamos, consumos e ingresos para {selectedCategory === "all" ? "todas las categorías" : `la categoría ${selectedCategory}`}
-              </p>
-            </div>
+      <div className="bg-white border border-[#D9C2A3] rounded-lg overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#D9C2A3] flex items-center justify-between bg-[#F8F3EB]/60">
+          <div>
+            <h2 className="text-base font-bold text-[#292522] flex items-center gap-2">
+              <Activity className="w-4 h-4 text-[#A96F3F]" />
+              Movimientos Registrados en {currentMonthOption.label}
+            </h2>
+            <p className="text-xs text-[#59321F]/70 mt-0.5">
+              Historial de préstamos, consumos e ingresos para {selectedCategory === "all" ? "todas las categorías" : `la categoría ${selectedCategory}`}
+            </p>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left min-w-[720px]">
             <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
-            <tr>
-              <th className="px-6 py-4">Fecha</th>
-              <th className="px-6 py-4">{activeScopeMeta.nounSingular}</th>
-              <th className="px-6 py-4">Categoría</th>
-              <th className="px-6 py-4">Tipo de Movimiento</th>
-              <th className="px-6 py-4 text-center">Cantidad</th>
-              <th className="px-6 py-4">Responsable</th>
-              <th className="px-6 py-4">Detalle / Motivo</th>
-              {canDelete && <th className="px-6 py-4 text-right">Acciones</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#D9C2A3]/50">
-            {loading ? (
               <tr>
-                <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-[#59321F]">
-                  <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#A96F3F]" />
-                    <span>Cargando movimientos...</span>
-                  </div>
-                </td>
+                <th className="px-6 py-4">Fecha</th>
+                <th className="px-6 py-4">{activeScopeMeta.nounSingular}</th>
+                <th className="px-6 py-4">Categoría</th>
+                <th className="px-6 py-4">Tipo de Movimiento</th>
+                <th className="px-6 py-4 text-center">Cantidad</th>
+                <th className="px-6 py-4">Responsable</th>
+                <th className="px-6 py-4">Detalle / Motivo</th>
+                {canDelete && <th className="px-6 py-4 text-right">Acciones</th>}
               </tr>
-            ) : reportData?.movements.length === 0 ? (
-              <tr>
-                <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-[#59321F]/70">
-                  No se registraron movimientos en este período para la selección actual.
-                </td>
-              </tr>
-            ) : (
-              reportData?.movements.map((mov) => (
-                <tr key={mov.id} className="hover:bg-[#F8F3EB] transition-colors group">
-                  <td className="px-6 py-4 text-[#59321F]/80 flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-[#A96F3F]" />
-                    {mov.date}
-                  </td>
-                  <td className="px-6 py-4 font-medium text-[#292522]">
-                    <div>
-                      <div className="font-semibold">{mov.productName}</div>
-                      <div className="text-xs text-[#59321F]/60 font-mono">{mov.sku}</div>
+            </thead>
+            <tbody className="divide-y divide-[#D9C2A3]/50">
+              {loading ? (
+                <tr>
+                  <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-[#59321F]">
+                    <div className="flex items-center justify-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-[#A96F3F]" />
+                      <span>Cargando movimientos...</span>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="px-2 py-0.5 rounded bg-[#D9C2A3]/40 border border-[#D9C2A3] text-xs text-[#59321F]">
-                      {mov.category}
-                    </span>
+                </tr>
+              ) : reportData?.movements.length === 0 ? (
+                <tr>
+                  <td colSpan={canDelete ? 8 : 7} className="px-6 py-12 text-center text-[#59321F]/70">
+                    No se registraron movimientos en este período para la selección actual.
                   </td>
-                  <td className="px-6 py-4">
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
-                        mov.type === "loan"
+                </tr>
+              ) : (
+                reportData?.movements.map((mov) => (
+                  <tr key={mov.id} className="hover:bg-[#F8F3EB] transition-colors group">
+                    <td className="px-6 py-4 text-[#59321F]/80 flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-[#A96F3F]" />
+                      {mov.date}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-[#292522]">
+                      <div>
+                        <div className="font-semibold">{mov.productName}</div>
+                        <div className="text-xs text-[#59321F]/60 font-mono">{mov.sku}</div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="px-2 py-0.5 rounded bg-[#D9C2A3]/40 border border-[#D9C2A3] text-xs text-[#59321F]">
+                        {mov.category}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-medium border ${mov.type === "loan"
                           ? "bg-[#D9C2A3]/40 text-[#59321F] border-[#A96F3F]/40"
                           : mov.type === "consumption"
-                          ? "bg-rose-50 text-rose-700 border-rose-200"
-                          : "bg-emerald-50 text-emerald-800 border-emerald-200"
-                      }`}
-                    >
-                      {mov.type === "loan" ? "Préstamo" : mov.type === "consumption" ? "Consumo" : "Ingreso"}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-center font-bold text-[#292522]">
-                    {mov.type === "consumption" || mov.type === "loan" ? `-${mov.quantity}` : `+${mov.quantity}`}
-                  </td>
-                  <td className="px-6 py-4 text-[#292522]">{mov.user}</td>
-                  <td className="px-6 py-4 text-xs text-[#59321F]/80">{mov.reason}</td>
-                  {canDelete && (
-                    <td className="px-6 py-4 text-right">
-                      <button
-                        onClick={() => setMovementToDelete(mov)}
-                        className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all inline-flex items-center cursor-pointer"
-                        title="Eliminar movimiento"
+                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                            : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                          }`}
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        {mov.type === "loan" ? "Préstamo" : mov.type === "consumption" ? "Consumo" : "Ingreso"}
+                      </span>
                     </td>
-                  )}
-                </tr>
-              ))
-            )}
-          </tbody>
+                    <td className="px-6 py-4 text-center font-bold text-[#292522]">
+                      {mov.type === "consumption" || mov.type === "loan" ? `-${mov.quantity}` : `+${mov.quantity}`}
+                    </td>
+                    <td className="px-6 py-4 text-[#292522]">{mov.user}</td>
+                    <td className="px-6 py-4 text-xs text-[#59321F]/80">{mov.reason}</td>
+                    {canDelete && (
+                      <td className="px-6 py-4 text-right">
+                        <button
+                          onClick={() => setMovementToDelete(mov)}
+                          className="text-red-600 hover:text-white p-1.5 border border-red-200 bg-red-50 hover:bg-red-600 rounded-lg transition-all inline-flex items-center cursor-pointer"
+                          title="Eliminar movimiento"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))
+              )}
+            </tbody>
           </table>
         </div>
       </div>
@@ -968,13 +943,12 @@ export default function Reportes() {
         title="Eliminar Movimiento"
         itemLabel={
           movementToDelete
-            ? `${movementToDelete.date} · ${
-                movementToDelete.type === "loan"
-                  ? "Préstamo"
-                  : movementToDelete.type === "consumption"
-                  ? "Consumo"
-                  : "Ingreso"
-              } · ${movementToDelete.quantity}x ${movementToDelete.productName} (${movementToDelete.user})`
+            ? `${movementToDelete.date} · ${movementToDelete.type === "loan"
+              ? "Préstamo"
+              : movementToDelete.type === "consumption"
+                ? "Consumo"
+                : "Ingreso"
+            } · ${movementToDelete.quantity}x ${movementToDelete.productName} (${movementToDelete.user})`
             : ""
         }
         description="¿Seguro que deseas eliminar este movimiento del historial?"
@@ -982,13 +956,14 @@ export default function Reportes() {
           movementToDelete?.type === "loan"
             ? "Si el préstamo sigue activo, las unidades se regresarán al stock. El reporte se recalculará."
             : movementToDelete?.type === "consumption"
-            ? "Las unidades consumidas se regresarán al stock del producto. El reporte se recalculará."
-            : "El movimiento se borrará del historial y el reporte se recalculará."
+              ? "Las unidades consumidas se regresarán al stock del producto. El reporte se recalculará."
+              : "El movimiento se borrará del historial y el reporte se recalculará."
         }
         loading={isDeleting}
         onConfirm={handleConfirmDeleteMovement}
         onCancel={() => setMovementToDelete(null)}
       />
+      </div>
     </main>
   );
 }

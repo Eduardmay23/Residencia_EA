@@ -166,27 +166,19 @@ export default function UsuariosPage() {
   }
 
   return (
-    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
-      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6 md:mb-8">
+    <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
+      <div className="max-w-7xl mx-auto">
+      <header className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-b border-[#D9C2A3] pb-4 mb-5">
         <div>
-          <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
-            <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span className="text-[#292522] font-medium">Control de Acceso</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Gestión de Usuarios</h1>
-          </div>
-          <p className="text-[#59321F]/80 mt-1">
-            Crea usuarios y define a qué apartados del inventario tiene permiso acceder cada uno.
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#292522]">Gestión de Usuarios</h1>
+          <p className="text-xs sm:text-sm text-[#59321F]/70 mt-0.5">
+            Control de acceso, roles y permisos por módulo.
           </p>
         </div>
 
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-xl text-sm font-semibold transition-all shadow-md cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           Nuevo Usuario
@@ -194,16 +186,16 @@ export default function UsuariosPage() {
       </header>
 
       {/* Tabla de Usuarios */}
-      <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-white border border-[#D9C2A3] rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left min-w-[680px]">
-          <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
+          <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] text-xs uppercase tracking-wider font-semibold">
             <tr>
-              <th className="px-6 py-4">Usuario</th>
-              <th className="px-6 py-4">Rol</th>
-              <th className="px-6 py-4">Estado</th>
-              <th className="px-6 py-4">Módulos Permitidos</th>
-              <th className="px-6 py-4 text-right">Acciones</th>
+              <th className="px-5 py-3">Usuario</th>
+              <th className="px-5 py-3">Rol</th>
+              <th className="px-5 py-3">Estado</th>
+              <th className="px-5 py-3">Módulos Permitidos</th>
+              <th className="px-5 py-3 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D9C2A3]/50">
@@ -659,6 +651,7 @@ export default function UsuariosPage() {
           </div>
         </div>
       )}
+      </div>
     </main>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { Search, Plus, Clock, PackageMinus, Printer, Loader2, Trash2, Camera, Upload, Eye, CheckCircle2, X, ImageIcon } from "lucide-react";
-import Link from "next/link";
 import {
   getLoans,
   getConsumptions,
@@ -465,20 +464,16 @@ export default function Prestamos() {
   }
 
   return (
-    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
-      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6 md:mb-8">
+    <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
+      <div className="max-w-7xl mx-auto">
+      <header className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-b border-[#D9C2A3] pb-4 mb-5">
         <div>
-          <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
-            <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span className="text-[#292522] font-medium">Movimientos y Salidas</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">Préstamos y Consumo</h1>
-          </div>
-          <p className="text-[#59321F]/80 mt-1">Control de salidas de equipos retornables y suministros internos.</p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#292522]">
+            Préstamos y Consumo
+          </h1>
+          <p className="text-xs sm:text-sm text-[#59321F]/70 mt-0.5">
+            Control de salidas retornables, devoluciones y suministros internos.
+          </p>
         </div>
 
         <div className="flex gap-3">
@@ -487,7 +482,7 @@ export default function Prestamos() {
               setMovementType(activeTab === "consumo" ? "consumo" : "prestamo");
               setIsModalOpen(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-all shadow-md cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 bg-[#59321F] hover:bg-[#A96F3F] text-[#F8F3EB] rounded-lg text-sm font-semibold transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Nueva Salida
@@ -526,7 +521,7 @@ export default function Prestamos() {
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white/90 border border-[#D9C2A3] rounded-2xl p-4 mb-6 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 shadow-sm">
+      <div className="bg-white border border-[#D9C2A3] rounded-lg p-3 mb-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
         <div className="relative w-full md:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A96F3F]" />
           <input
@@ -574,7 +569,7 @@ export default function Prestamos() {
       </div>
 
       {/* Table Content */}
-      <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-white border border-[#D9C2A3] rounded-lg overflow-hidden">
         {loading ? (
           <div className="p-12 text-center flex items-center justify-center gap-2 text-[#59321F]">
             <Loader2 className="w-5 h-5 animate-spin text-[#A96F3F]" />
@@ -583,14 +578,14 @@ export default function Prestamos() {
         ) : activeTab === "prestamos" ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left min-w-[680px]">
-              <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
+              <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] text-xs uppercase tracking-wider font-semibold">
                 <tr>
-                  <th className="px-6 py-4">Folio</th>
-                  <th className="px-6 py-4">Equipo / Artículo</th>
-                  <th className="px-6 py-4">Responsable</th>
-                  <th className="px-6 py-4">Fechas</th>
-                  <th className="px-6 py-4 text-center">Estado</th>
-                  <th className="px-6 py-4 text-right">Acciones</th>
+                  <th className="px-5 py-3">Folio</th>
+                  <th className="px-5 py-3">Equipo / Artículo</th>
+                  <th className="px-5 py-3">Responsable</th>
+                  <th className="px-5 py-3">Fechas</th>
+                  <th className="px-5 py-3 text-center">Estado</th>
+                  <th className="px-5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D9C2A3]/50">
@@ -1129,6 +1124,7 @@ export default function Prestamos() {
           </div>
         </div>
       )}
+      </div>
     </main>
   );
 }

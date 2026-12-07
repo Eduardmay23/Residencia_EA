@@ -25,7 +25,6 @@ import {
   Pencil,
   ShieldCheck,
 } from "lucide-react";
-import Link from "next/link";
 import { getProducts, createProduct, updateProduct, deleteProduct } from "@/lib/services/products";
 import {
   getCategories,
@@ -579,25 +578,17 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
   }
 
   return (
-    <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
-      <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6 md:mb-8">
+    <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
+      <div className="max-w-7xl mx-auto">
+      <header className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-b border-[#D9C2A3] pb-4 mb-5">
         <div>
-          <div className="flex items-center gap-2 text-sm text-[#59321F]/70 mb-2">
-            <Link href="/dashboard" className="hover:text-[#59321F] transition-colors">
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span className="text-[#292522] font-medium">{plural}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#292522]">
-              {isTool ? "Herramientas y Equipos" : "Inventario General"}
-            </h1>
-          </div>
-          <p className="text-[#59321F]/80 mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#292522]">
+            {isTool ? "Herramientas y Equipos" : "Inventario General"}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#59321F]/70 mt-0.5">
             {isTool
-              ? "Administra herramientas, su estado físico, préstamos y disponibilidad en tiempo real."
-              : "Gestiona todos los productos, estado físico, préstamos y existencias en tiempo real."}
+              ? "Equipos, estado físico y disponibilidad."
+              : "Catálogo de productos, categorías y existencias."}
           </p>
         </div>
 
@@ -629,7 +620,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
       </header>
 
       {/* Toolbar (Search & Filters) */}
-      <div className="bg-white/90 border border-[#D9C2A3] rounded-2xl p-4 mb-4 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 shadow-sm">
+      <div className="bg-white border border-[#D9C2A3] rounded-lg p-3 mb-4 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A96F3F]" />
@@ -750,18 +741,18 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
       )}
 
       {/* DataTable */}
-      <div className="bg-white/95 border border-[#D9C2A3] rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-white border border-[#D9C2A3] rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left min-w-[780px]">
-            <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] font-semibold">
+            <thead className="bg-[#D9C2A3]/30 border-b border-[#D9C2A3] text-[#59321F] text-xs uppercase tracking-wider font-semibold">
               <tr>
-                <th className="px-6 py-4">{singular}</th>
-                <th className="px-6 py-4">SKU</th>
-                {!isTool && <th className="px-6 py-4">Categoría</th>}
-                <th className="px-6 py-4 text-center">Estado físico</th>
-                <th className="px-6 py-4 text-center">Stock</th>
-                <th className="px-6 py-4 text-center">Prestados</th>
-                <th className="px-6 py-4 text-right">Acciones</th>
+                <th className="px-5 py-3">{singular}</th>
+                <th className="px-5 py-3">SKU</th>
+                {!isTool && <th className="px-5 py-3">Categoría</th>}
+                <th className="px-5 py-3 text-center">Estado físico</th>
+                <th className="px-5 py-3 text-center">Stock</th>
+                <th className="px-5 py-3 text-center">Prestados</th>
+                <th className="px-5 py-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D9C2A3]/50">
@@ -1552,6 +1543,7 @@ export default function InventoryCatalogView({ itemType }: { itemType: ItemType 
           </div>
         </div>
       )}
+      </div>
     </main>
   );
 }
